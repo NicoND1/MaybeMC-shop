@@ -1,0 +1,13 @@
+name: shop
+author: Nico_ND1
+version: ${project.version}
+main: net.maybemc.shop.ShopPlugin
+depend:
+    - meybee
+    - cosmetics
+    - helper
+    - LuckPerms
+api-version: 1.19
+
+commands:
+    shopcatalog:

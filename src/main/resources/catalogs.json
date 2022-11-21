@@ -1,0 +1,112 @@
+{
+	"catalogs": [
+		{
+			"name": "test",
+			"categories": [
+				{
+					"catalogName": "test",
+					"name": "tc-1",
+					"slot": 9,
+					"iconSupplier": "GRASS",
+					"products": [
+						{
+							"type": "currency",
+							"currency": {
+								"key": "coins",
+								"amount": 100
+							},
+							"price": {
+								"type": "currency",
+								"currency": {
+									"key": "emeralds",
+									"amount": 10
+								}
+							}
+						},
+						{
+							"type": "currency",
+							"currency": {
+								"key": "emeralds",
+								"amount": 10
+							},
+							"price": [
+								{
+									"type": "currency",
+									"currency": {
+										"key": "coins",
+										"amount": 100
+									}
+								},
+								{
+									"type": "currency",
+									"currency": {
+										"key": "emeralds",
+										"amount": 5
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"catalogName": "test",
+					"name": "tc-2",
+					"slot": 10,
+					"iconSupplier": {
+						"registryKey": "test-item"
+					},
+					"products": [
+						{
+							"type": "cosmetic",
+							"cosmeticId": "TODO",
+							"price": {
+								"type": "currency",
+								"currency": {
+									"key": "coins",
+									"amount": 50
+								}
+							}
+						},
+						{
+							"type": "rank",
+							"rankName": "legend",
+							"duration": {
+								"time": 20,
+								"unit": "HOURS"
+							},
+							"price": {
+								"type": "currency",
+								"currency": {
+									"key": "coins",
+									"amount": 500
+								}
+							}
+						},
+						{
+							"type": "rank",
+							"rankName": "legend",
+							"price": {
+								"type": "currency",
+								"currency": {
+									"key": "emeralds",
+									"amount": 69
+								}
+							}
+						},
+						{
+							"type": "permission",
+							"permissionName": "shop-test",
+							"price": {
+								"type": "currency",
+								"currency": {
+									"key": "coins",
+									"amount": 5000
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

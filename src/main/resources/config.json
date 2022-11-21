@@ -1,0 +1,29 @@
+{
+	"languagePackName": "shop",
+	"iconRegistry": {
+		"currency-coins": "GOLD_INGOT",
+		"test-item": "STONE"
+	},
+	"productFactories": [
+		{
+			"factoryClass": "net.maybemc.shop.product.factory.ReflectionProductFactory",
+			"type": "currency",
+			"class": "net.maybemc.shop.product.currency.CurrencyProduct"
+		},
+		{
+			"factoryClass": "net.maybemc.shop.product.factory.ReflectionProductFactory",
+			"type": "cosmetic",
+			"class": "net.maybemc.shop.product.cosmetic.CosmeticProduct"
+		},
+		{
+			"factoryClass": "net.maybemc.shop.product.factory.ReflectionProductFactory",
+			"type": "rank",
+			"class": "net.maybemc.shop.product.luckperms.RankProduct"
+		},
+		{
+			"factoryClass": "net.maybemc.shop.product.factory.ReflectionProductFactory",
+			"type": "permission",
+			"class": "net.maybemc.shop.product.luckperms.PermissionProduct"
+		}
+	]
+}

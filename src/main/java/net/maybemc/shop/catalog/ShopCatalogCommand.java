@@ -1,0 +1,42 @@
+package net.maybemc.shop.catalog;
+
+import me.lucko.helper.menu.Gui;
+import net.maybemc.meybee.api.i18n.LanguagePack;
+import net.maybemc.shop.config.ShopCatalogsConfig;
+import net.maybemc.shop.gui.CatalogCategoriesGui;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * @author Nico_ND1
+ */
+public class ShopCatalogCommand implements CommandExecutor {
+    private final LanguagePack languagePack;
+    private final ShopCatalogsConfig config;
+
+    public ShopCatalogCommand(LanguagePack languagePack, ShopCatalogsConfig config) {
+        this.languagePack = languagePack;
+        this.config = config;
+    }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        Player player = (Player) commandSender;
+
+        if (args.length == 1) {
+            for (ShopCatalog catalog : config.getCatalogs()) {
+                if (catalog.name().equals(args[0])) {
+                    Gui gui = new CatalogCategoriesGui((Player) commandSender, languagePack, catalog);
+                    gui.open();
+                    return true;
+                }
+            }
+
+            player.sendMessage(languagePack.translate(player.getUniqueId(), "catalog-command-catalog-not-found"));
+        }
+        return true;
+    }
+}
