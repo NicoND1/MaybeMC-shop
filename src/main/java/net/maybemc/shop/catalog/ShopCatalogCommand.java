@@ -4,6 +4,7 @@ import me.lucko.helper.menu.Gui;
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.shop.config.ShopCatalogsConfig;
 import net.maybemc.shop.gui.CatalogCategoriesGui;
+import net.maybemc.shop.gui.CatalogCategoryGui;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -26,9 +27,19 @@ public class ShopCatalogCommand implements CommandExecutor {
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         Player player = (Player) commandSender;
 
-        if (args.length == 1) {
+        if (args.length == 1 || args.length == 2) {
             for (ShopCatalog catalog : config.getCatalogs()) {
                 if (catalog.name().equals(args[0])) {
+                    if (args.length == 2) {
+                        for (ShopCatalogCategory category : catalog.categories()) {
+                            if (category.getName().equals(args[1])) {
+                                Gui gui = new CatalogCategoryGui(player, languagePack, null, category);
+                                gui.open();
+                                return true;
+                            }
+                        }
+                        return true;
+                    }
                     Gui gui = new CatalogCategoriesGui((Player) commandSender, languagePack, catalog);
                     gui.open();
                     return true;

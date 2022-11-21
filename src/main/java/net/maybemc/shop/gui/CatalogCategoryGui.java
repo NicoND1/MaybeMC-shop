@@ -44,9 +44,11 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         GlobalDesignConfig designConfig = Meybee.getInstance().getProvider(GlobalDesignConfig.class);
         designConfig.drawGlass(this, user, 0, 3);
         setItem(4, category.iconBuilder(user).buildItem().build());
-        setItem(27, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
-            previousGui.open();
-        }));
+        if (previousGui != null) {
+            setItem(27, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
+                previousGui.open();
+            }));
+        }
 
         if (page == 0 && products.size() > 1) {
             setItem(35, ItemStackBuilder.of(designConfig.getNextPageItemFor(user)).buildConsumer(event -> {
