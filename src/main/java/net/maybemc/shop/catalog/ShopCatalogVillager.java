@@ -7,7 +7,6 @@ import net.maybemc.meybee.spigot.hologram.HologramImpl;
 import net.maybemc.meybee.spigot.hologram.HologramLine;
 import net.maybemc.meybee.spigot.hologram.update.TimedUpdateStrategy;
 import org.bukkit.Location;
-import org.bukkit.entity.Allay;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -23,12 +22,13 @@ public class ShopCatalogVillager implements Listener {
     private final LanguagePack languagePack;
     private final ShopCatalog catalog;
     private final Location location;
-    private Allay entity;
+    private Villager entity;
     private boolean titleSwitch;
 
     public ShopCatalogVillager(LanguagePack languagePack, ShopCatalog catalog) {
         this.languagePack = languagePack;
         this.catalog = catalog;
+        this.location = catalog.getVillagerSpawn().toLocation();
 
         Hologram hologram = new HologramImpl(catalog.getVillagerSpawn().toLocation());
         hologram.addLine(HologramLine.create(0, this::getTitle, new TimedUpdateStrategy(1L, TimeUnit.SECONDS) {
@@ -48,9 +48,12 @@ public class ShopCatalogVillager implements Listener {
     }
 
     private void spawn() {
-        entity = location.getWorld().spawn(location, Allay.class);
+        entity = location.getWorld().spawn(location, Villager.class);
         entity.setAI(false);
         entity.setSilent(true);
+        entity.setProfession(Villager.Profession.FISHERMAN);
+        entity.setVillagerType(Villager.Type.SNOW);
+        entity.setAdult();
     }
 
     @EventHandler

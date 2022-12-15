@@ -1,6 +1,7 @@
 package net.maybemc.shop.catalog;
 
 import me.lucko.helper.menu.Gui;
+import me.lucko.helper.metadata.Metadata;
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.shop.config.ShopCatalogsConfig;
 import net.maybemc.shop.gui.CatalogCategoriesGui;
@@ -33,7 +34,7 @@ public class ShopCatalogCommand implements CommandExecutor {
                     if (args.length == 2) {
                         for (ShopCatalogCategory category : catalog.categories()) {
                             if (category.getName().equals(args[1])) {
-                                Gui gui = new CatalogCategoryGui(player, languagePack, null, category);
+                                Gui gui = new CatalogCategoryGui(player, languagePack, getOpenGui(player), category);
                                 gui.open();
                                 return true;
                             }
@@ -49,5 +50,10 @@ public class ShopCatalogCommand implements CommandExecutor {
             player.sendMessage(languagePack.translate(player.getUniqueId(), "catalog-command-catalog-not-found"));
         }
         return true;
+    }
+
+    // TODO: implement into helper, to detect previous opened inventory and set back item automatically
+    private Gui getOpenGui(Player player) {
+        return Metadata.provideForPlayer(player).getOrNull(Gui.OPEN_GUI_KEY);
     }
 }

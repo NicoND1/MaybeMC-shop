@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
@@ -39,7 +40,8 @@ public abstract class Product implements Displayable {
         }
 
         if (configuration.has("limitation")) {
-            this.limitation = deserializationContext.deserialize(configuration.get("limitation"), Limitation.class);
+            JsonObject limitation = configuration.getAsJsonObject("limitation");
+            this.limitation = new Limitation(limitation.get("key").getAsString(), limitation.get("cooldown").getAsLong(), TimeUnit.valueOf(limitation.get("cooldownUnit").getAsString()));
         } else {
             this.limitation = null;
         }
@@ -120,7 +122,7 @@ public abstract class Product implements Displayable {
             if (limitation != null) {
                 return user.getUserScope(ActiveLimitations.SCOPE_KEY).loadValue().thenCompose(activeLimitations -> {
                     activeLimitations.limit(limitation);
-                    return user.getUserScope(ActiveLimitations.SCOPE_KEY).publish(PublisherType.DATABASE).thenApply(unused -> giveResult);
+                    return user.getUserScope(ActiveLimitations.SCOPE_KEY).publish(PublisherType.DATABASE, activeLimitations).thenApply(unused -> giveResult);
                 });
             }
             return CompletableFuture.completedFuture(giveResult);

@@ -11,6 +11,7 @@ import net.maybemc.meybee.spigot.config.GlobalDesignConfig;
 import net.maybemc.shop.product.Product;
 import net.maybemc.shop.product.currency.CurrencyProduct;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,6 +40,7 @@ public class ConfirmPurchaseGui extends CommonGui {
             designConfig.drawGlass(this, user, 0, 2);
             setItem(18, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
                 previousGui.open();
+                getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
             }));
         }
 
@@ -50,13 +52,16 @@ public class ConfirmPurchaseGui extends CommonGui {
             .name(languagePack.translate(user, "confirm-purchase-gui-confirm"))
             .buildConsumer(event -> {
                 close();
+                System.out.println("try give");
                 Futures.addCallback(product.giveTo(user), new FutureCallback<>() {
                     @Override
                     public void onSuccess(Product.GiveResult giveResult) {
+                        System.out.println("giveResult " + giveResult);
                         switch (giveResult.status()) {
                             case SUCCESS -> {
                                 getPlayer().sendMessage(languagePack.translate(user, "purchase-done", product.translateName(user), price.translateName(user)));
                                 price.giveTo(user);
+                                getPlayer().playSound(getPlayer(), Sound.ENTITY_PLAYER_LEVELUP, 1F, 1F);
                             }
                             case ALREADY_OWNED -> {
                                 getPlayer().sendMessage(languagePack.translate(user, "purchase-already-owned"));

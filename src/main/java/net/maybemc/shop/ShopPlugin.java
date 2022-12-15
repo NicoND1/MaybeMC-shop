@@ -4,7 +4,9 @@ import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.i18n.LanguageRepository;
 import net.maybemc.meybee.api.json.GsonProvider;
+import net.maybemc.shop.catalog.ShopCatalog;
 import net.maybemc.shop.catalog.ShopCatalogCommand;
+import net.maybemc.shop.catalog.ShopCatalogVillager;
 import net.maybemc.shop.config.GsonIconSupplier;
 import net.maybemc.shop.config.ShopCatalogsConfig;
 import net.maybemc.shop.config.ShopConfig;
@@ -40,6 +42,12 @@ public class ShopPlugin extends JavaPlugin {
             });
 
             ShopCatalogsConfig catalogsConfig = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(ShopCatalogsConfig.class);
+            for (ShopCatalog catalog : catalogsConfig.getCatalogs()) {
+                if (catalog.getVillagerSpawn() != null) {
+                    ShopCatalogVillager villager = new ShopCatalogVillager(languagePack, catalog);
+                    getServer().getPluginManager().registerEvents(villager, this);
+                }
+            }
 
             getCommand("shopcatalog").setExecutor(new ShopCatalogCommand(getLanguagePack(), catalogsConfig));
         } catch (IOException | InstantiationException | IllegalAccessException exception) {

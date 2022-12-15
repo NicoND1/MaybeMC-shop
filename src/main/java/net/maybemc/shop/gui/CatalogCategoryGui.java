@@ -13,6 +13,7 @@ import net.maybemc.shop.catalog.ShopCatalogCategory;
 import net.maybemc.shop.product.Product;
 import net.maybemc.shop.product.currency.CurrencyProduct;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -47,6 +48,8 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         if (previousGui != null) {
             setItem(27, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
                 previousGui.open();
+
+                getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
             }));
         }
 
@@ -54,12 +57,16 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
             setItem(35, ItemStackBuilder.of(designConfig.getNextPageItemFor(user)).buildConsumer(event -> {
                 page++;
                 redraw();
+
+                designConfig.getPageSwitchSound().play(getPlayer());
             }));
         }
         if (page > 0 && page == products.size() - 1) {
             setItem(34, ItemStackBuilder.of(designConfig.getPreviousPageItemFor(user)).buildConsumer(event -> {
                 page--;
                 redraw();
+
+                designConfig.getPageSwitchSound().play(getPlayer());
             }));
         }
 
@@ -140,6 +147,8 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         setItem(slot, ItemStackBuilder.of(price.buildIcon(user)).buildConsumer(event -> {
             Gui confirmGui = new ConfirmPurchaseGui(getPlayer(), languagePack, CatalogCategoryGui.this, product, price);
             confirmGui.open();
+
+            getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
         }));
     }
 
