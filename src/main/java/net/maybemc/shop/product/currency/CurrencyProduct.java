@@ -46,7 +46,7 @@ public class CurrencyProduct extends Product {
             if (currency.hasEnough(amount)) {
                 return AffordResult.SUCCESS;
             } else {
-                int remainingAmount = currency.getValue() - amount;
+                int remainingAmount = amount - currency.getValue();
                 return new AffordResult(AffordResultStatus.CANT_AFFORD, remainingAmount, "product-currency-" + key + "-name");
             }
         });
