@@ -34,6 +34,7 @@ public class ActiveLimitationsPublisher extends DatabasePublisher<ActiveLimitati
                     insert.setString(1, userScope.getUser().getUniqueId().toString());
                     insert.setString(2, limitation.key);
                     insert.setLong(3, limitation.endTime);
+                    insert.addBatch();
                     limitation.fresh = false;
                 }
             }

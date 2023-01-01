@@ -2,9 +2,8 @@ package net.maybemc.shop.catalog;
 
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.user.User;
-import net.maybemc.meybee.spigot.hologram.Hologram;
-import net.maybemc.meybee.spigot.hologram.HologramImpl;
-import net.maybemc.meybee.spigot.hologram.HologramLine;
+import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologram;
+import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologramLine;
 import net.maybemc.meybee.spigot.hologram.update.TimedUpdateStrategy;
 import org.bukkit.Location;
 import org.bukkit.entity.Villager;
@@ -30,8 +29,8 @@ public class ShopCatalogVillager implements Listener {
         this.catalog = catalog;
         this.location = catalog.getVillagerSpawn().toLocation();
 
-        Hologram hologram = new HologramImpl(catalog.getVillagerSpawn().toLocation());
-        hologram.addLine(HologramLine.create(0, this::getTitle, new TimedUpdateStrategy(1L, TimeUnit.SECONDS) {
+        SpigotHologram hologram = new SpigotHologram(catalog.getVillagerSpawn().toLocation());
+        hologram.addLine(SpigotHologramLine.create(0, this::getTitle, new TimedUpdateStrategy(1L, TimeUnit.SECONDS) {
             @Override
             public void onUpdate() {
                 super.onUpdate();

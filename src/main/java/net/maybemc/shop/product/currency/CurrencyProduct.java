@@ -95,9 +95,8 @@ public class CurrencyProduct extends Product {
     @Override
     protected CompletableFuture<GiveResult> giveTo_(User user) {
         Currency currency = new Currency();
-        currency.increase(amount);
-        // TODO: implement new currency keys in meybee
-        return user.getUserScope("currency-" + key).publish(PublisherType.DATABASE, currency).thenApply(unused -> {
+        currency.increase(isPrice ? -amount : amount);
+        return Currency.getScope(user, key).publish(PublisherType.DATABASE, currency).thenApply(unused -> {
             return successResult();
         }).exceptionally(throwable -> {
             return errorResult(user, throwable, "key=" + key);
