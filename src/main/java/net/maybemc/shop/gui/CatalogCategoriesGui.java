@@ -7,6 +7,7 @@ import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.spigot.config.GlobalDesignConfig;
 import net.maybemc.shop.catalog.ShopCatalog;
 import net.maybemc.shop.catalog.ShopCatalogCategory;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 /**
@@ -31,6 +32,8 @@ public class CatalogCategoriesGui extends CommonGui {
             setItem(category.getSlot(), ItemStackBuilder.of(category.buildIcon(user)).buildConsumer(event -> {
                 Gui nextGui = new CatalogCategoryGui(getPlayer(), languagePack, this, category);
                 nextGui.open();
+
+                getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
             }));
         }
     }

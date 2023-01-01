@@ -8,6 +8,7 @@ import net.maybemc.meybee.api.user.scope.publisher.PublisherType;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.icon.registry.RegistryIconSupplier;
 import net.maybemc.shop.product.Product;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -54,7 +55,15 @@ public class CurrencyProduct extends Product {
 
     @Override
     public IconSupplier iconSupplier() {
-        return iconSupplier;
+        if (isPrice) {
+            return iconSupplier;
+        } else {
+            return user -> {
+                ItemStack itemStack = iconSupplier.supplyIcon(user).clone();
+                itemStack.setAmount(amount);
+                return itemStack;
+            };
+        }
     }
 
     @Override

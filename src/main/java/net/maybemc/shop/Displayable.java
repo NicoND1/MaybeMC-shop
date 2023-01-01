@@ -21,6 +21,7 @@ public interface Displayable {
 
     default ItemStackBuilder iconBuilder(User viewer) {
         return ItemStackBuilder.of(iconSupplier().supplyIcon(viewer))
+            .hideAttributes()
             .name(translateName(viewer))
             .lore(translateLore(viewer));
     }
