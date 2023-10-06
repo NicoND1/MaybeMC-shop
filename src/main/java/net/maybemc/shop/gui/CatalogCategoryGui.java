@@ -100,19 +100,26 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
                             }));
                         }
                         case COOLDOWN -> {
-                            long days = TimeUnit.MILLISECONDS.toDays(affordResult.remainingAmount());
-                            long hours = TimeUnit.MICROSECONDS.toHours(affordResult.remainingAmount());
-                            String remainingTime;
-                            if (days > 0) {
-                                remainingTime = languagePack.translate(user, "product-active-limit-duration-days", days);
+                            if (affordResult.remainingAmount() > TimeUnit.DAYS.toMillis(365 * 5)) {
+                                setItem(priceSlot, ItemStackBuilder.of(Material.BARRIER)
+                                    .name(languagePack.translate(user, "product-not-available-name"))
+                                    .lore(languagePack.translate(user, "product-not-available-lore").split("\n"))
+                                    .buildItem().build());
                             } else {
-                                remainingTime = languagePack.translate(user, "product-active-limit-duration-hours", hours);
-                            }
+                                long days = TimeUnit.MILLISECONDS.toDays(affordResult.remainingAmount());
+                                long hours = TimeUnit.MICROSECONDS.toHours(affordResult.remainingAmount());
+                                String remainingTime;
+                                if (days > 0) {
+                                    remainingTime = languagePack.translate(user, "product-active-limit-duration-days", days);
+                                } else {
+                                    remainingTime = languagePack.translate(user, "product-active-limit-duration-hours", hours);
+                                }
 
-                            setItem(priceSlot, ItemStackBuilder.of(Material.BARRIER)
-                                .name(languagePack.translate(user, "product-active-limit-name", remainingTime))
-                                .lore(languagePack.translate(user, "product-active-limit-lore", remainingTime).split("\n"))
-                                .buildItem().build());
+                                setItem(priceSlot, ItemStackBuilder.of(Material.BARRIER)
+                                    .name(languagePack.translate(user, "product-active-limit-name", remainingTime))
+                                    .lore(languagePack.translate(user, "product-active-limit-lore", remainingTime).split("\n"))
+                                    .buildItem().build());
+                            }
                         }
                         case CANT_AFFORD -> {
                             setItem(priceSlot, ItemStackBuilder.of(price.buildIcon(user)).buildConsumer(event -> {

@@ -57,7 +57,7 @@ public abstract class Product implements Displayable {
         }
     }
 
-    public List<CurrencyProduct> getPossiblePrices() {
+    public List<CurrencyProduct> getPossiblePrices() { // TODO: support different prices (f.e. item stack from inventory)
         return possiblePrices;
     }
 

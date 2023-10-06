@@ -52,11 +52,9 @@ public class ConfirmPurchaseGui extends CommonGui {
             .name(languagePack.translate(user, "confirm-purchase-gui-confirm"))
             .buildConsumer(event -> {
                 close();
-                System.out.println("try give");
                 Futures.addCallback(product.giveTo(user), new FutureCallback<>() {
                     @Override
                     public void onSuccess(Product.GiveResult giveResult) {
-                        System.out.println("giveResult " + giveResult);
                         switch (giveResult.status()) {
                             case SUCCESS -> {
                                 getPlayer().sendMessage(languagePack.translate(user, "purchase-done", product.translateName(user), price.translateName(user)));

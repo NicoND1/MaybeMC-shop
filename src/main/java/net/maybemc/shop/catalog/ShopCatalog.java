@@ -2,7 +2,8 @@ package net.maybemc.shop.catalog;
 
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import net.maybemc.meybee.spigot.warp.Warp;
+import net.maybemc.meybee.spigot.npc.NPCConfiguration;
+import org.bukkit.Material;
 
 import java.util.List;
 
@@ -14,7 +15,9 @@ import java.util.List;
 public class ShopCatalog {
     private String name;
     private List<ShopCatalogCategory> categories;
-    private Warp villagerSpawn;
+    private NPCConfiguration npcConfiguration;
+    private Integer infoItemSlot;
+    private Material infoItemType;
 
     public String name() {
         return name;
@@ -24,7 +27,15 @@ public class ShopCatalog {
         return categories;
     }
 
-    public Warp getVillagerSpawn() {
-        return villagerSpawn;
+    public NPCConfiguration getNpcConfiguration() {
+        return npcConfiguration;
+    }
+
+    public Integer getInfoItemSlot() {
+        return infoItemSlot;
+    }
+
+    public Material getInfoItemType() {
+        return infoItemType;
     }
 }

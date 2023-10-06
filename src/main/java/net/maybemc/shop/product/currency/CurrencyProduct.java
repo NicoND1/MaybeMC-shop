@@ -1,9 +1,11 @@
 package net.maybemc.shop.product.currency;
 
+import com.google.common.base.MoreObjects;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import net.maybemc.meybee.api.user.User;
 import net.maybemc.meybee.api.user.scope.currency.Currency;
+import net.maybemc.meybee.api.user.scope.currency.Wallet;
 import net.maybemc.meybee.api.user.scope.publisher.PublisherType;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.icon.registry.RegistryIconSupplier;
@@ -42,8 +44,8 @@ public class CurrencyProduct extends Product {
     }
 
     public CompletableFuture<AffordResult> canAfford(User user) {
-        return user.getUserScope("currency-" + key).loadValue().thenApply(object -> {
-            Currency currency = (Currency) object;
+        return user.getUserScope(User.WALLET_KEY).loadValue().thenApply(userWallet -> {
+            Currency currency = userWallet.getCurrency(key);
             if (currency.hasEnough(amount)) {
                 return AffordResult.SUCCESS;
             } else {
@@ -94,9 +96,7 @@ public class CurrencyProduct extends Product {
 
     @Override
     protected CompletableFuture<GiveResult> giveTo_(User user) {
-        Currency currency = new Currency();
-        currency.increase(isPrice ? -amount : amount);
-        return Currency.getScope(user, key).publish(PublisherType.DATABASE, currency).thenApply(unused -> {
+        return user.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(key, isPrice ? -amount : amount)).thenApply(unused -> {
             return successResult();
         }).exceptionally(throwable -> {
             return errorResult(user, throwable, "key=" + key);
@@ -105,5 +105,13 @@ public class CurrencyProduct extends Product {
 
     public String getCurrencyKey() {
         return key;
+    }
+
+    @Override
+    public String toString() {
+        return MoreObjects.toStringHelper(this)
+            .add("key", key)
+            .add("amount", amount)
+            .toString();
     }
 }
