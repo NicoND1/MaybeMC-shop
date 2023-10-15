@@ -74,7 +74,7 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         needsRedraw = false;
         for (Product product : products) {
             if (product.getPossiblePrices().size() > 1) {
-                needsRedraw = true;
+                needsRedraw = true; // TODO: Test, this doesn't make any sense in my head
                 break;
             }
         }

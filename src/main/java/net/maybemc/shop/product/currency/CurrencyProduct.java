@@ -107,6 +107,10 @@ public class CurrencyProduct extends Product {
         return key;
     }
 
+    public int getAmount() {
+        return amount;
+    }
+
     @Override
     public String toString() {
         return MoreObjects.toStringHelper(this)

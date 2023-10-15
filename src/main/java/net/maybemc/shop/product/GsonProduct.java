@@ -23,6 +23,7 @@ public class GsonProduct extends MeybeeGson<Product> {
 
     @Override
     public void serialize(Product product, JsonObject jsonObject, Type type, JsonSerializationContext jsonSerializationContext) {
+        throw new UnsupportedOperationException();
     }
 
     @Override

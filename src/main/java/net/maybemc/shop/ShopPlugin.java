@@ -35,11 +35,6 @@ public class ShopPlugin extends JavaPlugin {
             ShopConfig shopConfig = gsonProvider.preLoadAndGetConfig(ShopConfig.class);
             Meybee.getInstance().registerProvider(shopConfig.getIconRegistry());
             languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPack(shopConfig.getLanguagePackName());
-            gsonProvider.registerConsumer(gsonBuilder -> {
-                gsonBuilder
-                    .registerTypeAdapter(Product.class, new GsonProduct(shopConfig.getProductFactories()))
-                    .registerTypeAdapter(IconSupplier.class, new GsonIconSupplier());
-            });
 
             ShopCatalogsConfig catalogsConfig = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(ShopCatalogsConfig.class);
             for (ShopCatalog catalog : catalogsConfig.getCatalogs()) {
@@ -59,6 +54,10 @@ public class ShopPlugin extends JavaPlugin {
 
     public LanguagePack getLanguagePack() {
         return languagePack;
+    }
+
+    public void setLanguagePack(LanguagePack languagePack) {
+        this.languagePack = languagePack;
     }
 }
 

@@ -12,12 +12,12 @@ import java.lang.reflect.InvocationTargetException;
  */
 public class ReflectionProductFactory extends ProductFactory {
     private final String type;
-    private final Class<? extends Product> clazz;
+    private final String className;
 
-    public ReflectionProductFactory(JsonObject configuration, JsonDeserializationContext deserializationContext) throws ClassNotFoundException {
+    public ReflectionProductFactory(JsonObject configuration, JsonDeserializationContext deserializationContext) {
         super(configuration, deserializationContext);
         this.type = configuration.get("type").getAsString();
-        this.clazz = (Class<? extends Product>) Class.forName(configuration.get("class").getAsString());
+        this.className = configuration.get("class").getAsString();
     }
 
     @Override
@@ -28,9 +28,12 @@ public class ReflectionProductFactory extends ProductFactory {
     @Override
     public Product create(JsonObject configuration, JsonDeserializationContext deserializationContext) throws RuntimeException {
         try {
+            Class<? extends Product> clazz = (Class<? extends Product>) Class.forName(className);
+
             Constructor<? extends Product> constructor = clazz.getConstructor(JsonObject.class, JsonDeserializationContext.class);
             return constructor.newInstance(configuration, deserializationContext);
-        } catch (InvocationTargetException | NoSuchMethodException | InstantiationException | IllegalAccessException e) {
+        } catch (InvocationTargetException | NoSuchMethodException | InstantiationException | IllegalAccessException |
+                 ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
     }
