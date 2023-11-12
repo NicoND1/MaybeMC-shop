@@ -87,16 +87,24 @@ public class CurrencyProduct extends Product {
 
     @Override
     public @Nullable String[] translateLore(User viewer) {
-        return getLanguagePack().translate(
-            viewer,
-            String.format("product-currency-%s-lore", key),
-            amount
-        ).split("\n");
+        if (isPrice) {
+            return getLanguagePack().translate(
+                viewer,
+                String.format("product-currency-%s-price-lore", key),
+                amount
+            ).split("\n");
+        } else {
+            return getLanguagePack().translate(
+                viewer,
+                String.format("product-currency-%s-lore", key),
+                amount
+            ).split("\n");
+        }
     }
 
     @Override
     protected CompletableFuture<GiveResult> giveTo_(User user) {
-        return user.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(key, isPrice ? -amount : amount)).thenApply(unused -> {
+        return user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(key, isPrice ? -amount : amount)).thenApply(unused -> {
             return successResult();
         }).exceptionally(throwable -> {
             return errorResult(user, throwable, "key=" + key);

@@ -52,11 +52,17 @@ public class GsonShopConfig extends MeybeeGson<ShopConfig> {
                 Constructor<? extends ProductFactory> constructor = factoryClass.getConstructor(JsonObject.class, JsonDeserializationContext.class);
                 ProductFactory productFactory = constructor.newInstance(factoryObject, jsonDeserializationContext);
                 productFactories.add(productFactory);
-            } catch (NoSuchMethodException | InvocationTargetException | InstantiationException | IllegalAccessException e) {
+            } catch (NoSuchMethodException | InvocationTargetException | InstantiationException |
+                     IllegalAccessException e) {
                 throw new JsonParseException("Couldn't create product factory for " + factoryClassName, e);
             }
         }
 
-        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories);
+        boolean enableLottery = false;
+        if (jsonObject.has("enableLottery")) {
+            enableLottery = jsonObject.get("enableLottery").getAsBoolean();
+        }
+
+        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery);
     }
 }

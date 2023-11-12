@@ -41,12 +41,12 @@ public class CosmeticProduct extends Product implements Ownable, Compensatable {
 
     @Override
     public IconSupplier iconSupplier() {
-        return user -> cosmetic.getIcon().supply(user);
+        return user -> cosmetic.getIcon().supply(user, cosmetic);
     }
 
     @Override
     public String translateName(User viewer) {
-        return cosmetic.getRarity().getColor() + getLanguagePack().translate(viewer, "cosmetic-" + cosmetic.getId() + "-name");
+        return cosmetic.translateName(viewer, getLanguagePack());
     }
 
     @Override

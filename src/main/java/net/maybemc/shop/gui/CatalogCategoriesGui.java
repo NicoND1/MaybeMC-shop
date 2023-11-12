@@ -17,7 +17,7 @@ public class CatalogCategoriesGui extends CommonGui {
     private final ShopCatalog catalog;
 
     public CatalogCategoriesGui(Player player, LanguagePack languagePack, ShopCatalog catalog) {
-        super(player, 4, languagePack, String.format("catalog-%s-categories-gui-title", catalog.name()));
+        super(player, 5, languagePack, String.format("catalog-%s-categories-gui-title", catalog.name()));
         this.catalog = catalog;
     }
 
@@ -25,7 +25,7 @@ public class CatalogCategoriesGui extends CommonGui {
     public void redraw() {
         if (isFirstDraw()) {
             GlobalDesignConfig designConfig = Meybee.getInstance().getProvider(GlobalDesignConfig.class);
-            designConfig.drawGlass(this, user, 0, 3);
+            designConfig.drawGlass(this, user, 0, 4);
         }
 
         if (catalog.getInfoItemSlot() != null) {

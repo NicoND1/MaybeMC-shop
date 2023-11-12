@@ -2,8 +2,8 @@ package net.maybemc.shop.catalog;
 
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.user.User;
-import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologram;
-import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologramLine;
+import net.maybemc.meybee.spigot.hologram.packet.DistanceHologram;
+import net.maybemc.meybee.spigot.hologram.packet.DistanceHologramLine;
 import net.maybemc.meybee.spigot.hologram.update.TimedUpdateStrategy;
 import net.maybemc.meybee.spigot.npc.NPC;
 import net.maybemc.meybee.spigot.npc.NPCInteractEvent;
@@ -30,8 +30,8 @@ public class ShopCatalogNPC implements Consumer<NPCInteractEvent> {
         npc.registerListener(this);
         npc.spawn();
 
-        SpigotHologram hologram = new SpigotHologram(npc.getLocation());
-        hologram.addLine(SpigotHologramLine.create(0, this::getTitle, new TimedUpdateStrategy(1L, TimeUnit.SECONDS) {
+        DistanceHologram hologram = new DistanceHologram(npc.getLocation().clone().add(0, 0.8D, 0), 50.0D);
+        hologram.addLine(DistanceHologramLine.create(0, this::getTitle, new TimedUpdateStrategy(1L, TimeUnit.SECONDS) {
             @Override
             public void onUpdate() {
                 super.onUpdate();

@@ -12,6 +12,11 @@ import net.maybemc.shop.config.ShopCatalogsConfig;
 import net.maybemc.shop.config.ShopConfig;
 import net.maybemc.shop.gui.CatalogCategoryGuiUpdateTask;
 import net.maybemc.shop.icon.IconSupplier;
+import net.maybemc.shop.lottery.LotteryWinListener;
+import net.maybemc.shop.lottery.config.LotteryCommand;
+import net.maybemc.shop.lottery.config.LotteryConfig;
+import net.maybemc.shop.lottery.gui.OpenLotteryCommand;
+import net.maybemc.shop.lottery.spawnchest.LotterySpawnChest;
 import net.maybemc.shop.product.GsonProduct;
 import net.maybemc.shop.product.Product;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -22,7 +27,6 @@ import java.util.logging.Logger;
 /**
  * @author Nico_ND1
  */
-// TODO: the plan for this plugin is to use it everywhere where we use products (f.e. lottery)
 public class ShopPlugin extends JavaPlugin {
     public static final Logger LOGGER = Meybee.prefixedLogger("shop");
 
@@ -34,7 +38,7 @@ public class ShopPlugin extends JavaPlugin {
         try {
             ShopConfig shopConfig = gsonProvider.preLoadAndGetConfig(ShopConfig.class);
             Meybee.getInstance().registerProvider(shopConfig.getIconRegistry());
-            languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPack(shopConfig.getLanguagePackName());
+            languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPacksRecursively(shopConfig.getLanguagePackName(), "cities"); // TODO
 
             ShopCatalogsConfig catalogsConfig = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(ShopCatalogsConfig.class);
             for (ShopCatalog catalog : catalogsConfig.getCatalogs()) {
@@ -44,12 +48,33 @@ public class ShopPlugin extends JavaPlugin {
                 }
             }
 
+            if (shopConfig.isEnableLottery()) {
+                enableLottery();
+            }
+
             getCommand("shopcatalog").setExecutor(new ShopCatalogCommand(getLanguagePack(), catalogsConfig));
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }
 
         getServer().getScheduler().runTaskTimer(this, new CatalogCategoryGuiUpdateTask(), 3 * 20, 3 * 20);
+    }
+
+    public void enableLottery() {
+        try {
+            LotteryConfig config = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(LotteryConfig.class);
+            enableLottery(config);
+        } catch (IOException | InstantiationException | IllegalAccessException exception) {
+            exception.printStackTrace();
+        }
+    }
+
+    public void enableLottery(LotteryConfig config) {
+        new LotterySpawnChest(config, languagePack);
+
+        getCommand("openlottery").setExecutor(new OpenLotteryCommand(languagePack, config));
+        getCommand("lottery").setExecutor(new LotteryCommand(config, languagePack));
+        getServer().getPluginManager().registerEvents(new LotteryWinListener(config, languagePack), this);
     }
 
     public LanguagePack getLanguagePack() {

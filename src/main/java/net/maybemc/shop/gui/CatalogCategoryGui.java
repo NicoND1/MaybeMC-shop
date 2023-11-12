@@ -37,7 +37,7 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         super(player, 4, languagePack, String.format("catalog-%s-category-%s-title", category.getCatalogName(), category.getName()));
         this.previousGui = previousGui;
         this.category = category;
-        this.products = Lists.partition(category.getProducts(), 9);
+        this.products = Lists.partition(category.getProducts(), category.getProductSlots().length);
     }
 
     @Override

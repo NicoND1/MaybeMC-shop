@@ -18,6 +18,10 @@ public class RegistryIconSupplier implements IconSupplier {
     @Override
     public ItemStack supplyIcon(User user) {
         IconRegistry iconRegistry = Meybee.getInstance().getProvider(IconRegistry.class);
-        return iconRegistry.getItem(key).supplyIcon(user);
+        IconSupplier item = iconRegistry.getItem(key);
+        if (item == null) {
+            throw new NullPointerException("Icon from registry not found: " + key);
+        }
+        return item.supplyIcon(user);
     }
 }

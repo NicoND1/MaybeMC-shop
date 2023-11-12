@@ -11,3 +11,6 @@ api-version: 1.19
 
 commands:
     shopcatalog:
+    lottery:
+        permission: lobby.command.lottery
+    openlottery:
