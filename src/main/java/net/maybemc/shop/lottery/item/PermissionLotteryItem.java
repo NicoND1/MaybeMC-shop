@@ -4,6 +4,7 @@ import com.google.common.base.Objects;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.model.data.DataMutateResult;
 import net.luckperms.api.model.data.TemporaryNodeMergeStrategy;
 import net.luckperms.api.node.types.PermissionNode;
 import net.maybemc.cosmetics.CosmeticRarity;
@@ -29,6 +30,7 @@ public class PermissionLotteryItem implements LotteryItem {
     private final CosmeticRarity rarity;
     private final ItemStack icon;
     private final WinAnimation winAnimation;
+    private ConsolationPrice consolationPrice;
 
     private final String permission;
     private long duration;
@@ -51,6 +53,10 @@ public class PermissionLotteryItem implements LotteryItem {
         if (jsonObject.getAsJsonObject("permission").has("duration")) {
             this.duration = jsonObject.getAsJsonObject("permission").get("duration").getAsLong();
             this.durationUnit = TimeUnit.valueOf(jsonObject.getAsJsonObject("permission").get("durationUnit").getAsString());
+        }
+
+        if (jsonObject.has("consolationPrice")) {
+            this.consolationPrice = context.deserialize(jsonObject.get("consolationPrice"), ConsolationPrice.class);
         }
     }
 
@@ -97,14 +103,25 @@ public class PermissionLotteryItem implements LotteryItem {
     public CompletableFuture<GiveResult> give(User target) {
         AtomicReference<GiveResult> result = new AtomicReference<>(GiveResult.ERROR);
         return LuckPermsProvider.get().getUserManager().modifyUser(target.getUniqueId(), user -> {
-            PermissionNode.Builder builder = PermissionNode.builder()
-                .permission(this.permission);
-            if (durationUnit != null) {
-                builder = builder.expiry(duration, durationUnit);
-            }
-            user.data().add(builder.build(), TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
-            result.set(GiveResult.SUCCESS);
-        }).thenApply(unused -> result.get())
+                PermissionNode.Builder builder = PermissionNode.builder()
+                    .permission(this.permission);
+                if (durationUnit != null) {
+                    builder = builder.expiry(duration, durationUnit);
+                }
+
+                DataMutateResult.WithMergedNode add = user.data().add(builder.build(), TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
+                switch (add.getResult()) {
+                    case SUCCESS -> {
+                        result.set(GiveResult.SUCCESS);
+                    }
+                    case FAIL, FAIL_LACKS -> {
+                        result.set(GiveResult.ERROR);
+                    }
+                    case FAIL_ALREADY_HAS -> {
+                        result.set(GiveResult.DOUBLED);
+                    }
+                }
+            }).thenApply(unused -> result.get())
             .exceptionally(throwable -> {
                 throwable.printStackTrace();
                 return result.get();
@@ -113,7 +130,7 @@ public class PermissionLotteryItem implements LotteryItem {
 
     @Override
     public @Nullable ConsolationPrice getConsolationPrice() {
-        return null;
+        return consolationPrice;
     }
 
     private LanguagePack getLanguagePack() {
