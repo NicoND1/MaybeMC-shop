@@ -6,7 +6,7 @@
 
   <groupId>net.maybemc</groupId>
   <artifactId>shop</artifactId>
-  <version>1.0.2-SNAPSHOT</version>
+  <version>1.0.2</version>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -60,7 +60,7 @@
     <dependency>
       <groupId>net.maybemc.meybee</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.10.0-SNAPSHOT</version>
+      <version>1.10.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
@@ -120,13 +120,13 @@
     <dependency>
       <groupId>net.maybemc.cosmetics</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.0.0-SNAPSHOT</version>
+      <version>1.0.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>net.maybemc.player-synchronization</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.0.0-SNAPSHOT</version>
+      <version>1.0.0</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -176,6 +176,11 @@
       <name>maybemc-snapshots</name>
       <url>https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-snapshots</url>
     </snapshotRepository>
+    <repository>
+      <id>maybemc-maven-releases</id>
+      <name>maybemc-releases</name>
+      <url>https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-releases</url>
+    </repository>
   </distributionManagement>
 
 </project>
