@@ -10,6 +10,8 @@ import net.maybemc.shop.catalog.ShopCatalogNPC;
 import net.maybemc.shop.config.GsonIconSupplier;
 import net.maybemc.shop.config.ShopCatalogsConfig;
 import net.maybemc.shop.config.ShopConfig;
+import net.maybemc.shop.greeting.GreetingConfig;
+import net.maybemc.shop.greeting.GreetingListener;
 import net.maybemc.shop.gui.CatalogCategoryGuiUpdateTask;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.lottery.LotteryWinListener;
@@ -19,6 +21,7 @@ import net.maybemc.shop.lottery.gui.OpenLotteryCommand;
 import net.maybemc.shop.lottery.spawnchest.LotterySpawnChest;
 import net.maybemc.shop.product.GsonProduct;
 import net.maybemc.shop.product.Product;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -53,6 +56,10 @@ public class ShopPlugin extends JavaPlugin {
             }
 
             getCommand("shopcatalog").setExecutor(new ShopCatalogCommand(getLanguagePack(), catalogsConfig));
+
+            if (shopConfig.isEnableGreetings()) {
+                enableGreetings();
+            }
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }
@@ -83,6 +90,15 @@ public class ShopPlugin extends JavaPlugin {
 
     public void setLanguagePack(LanguagePack languagePack) {
         this.languagePack = languagePack;
+    }
+
+    private void enableGreetings() {
+        try {
+            GreetingConfig config = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(GreetingConfig.class);
+            Bukkit.getPluginManager().registerEvents(new GreetingListener(config, languagePack), this);
+        } catch (IOException | InstantiationException | IllegalAccessException exception) {
+            exception.printStackTrace();
+        }
     }
 }
 

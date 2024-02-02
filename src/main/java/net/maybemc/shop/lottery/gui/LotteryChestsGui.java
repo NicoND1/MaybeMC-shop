@@ -87,6 +87,6 @@ public class LotteryChestsGui extends Gui {
 
     private void useChest(LotteryChest chest, int chestAmount) {
         User user = Meybee.getInstance().getProvider(UserRepository.class).getUser(getPlayer().getUniqueId());
-        user.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(chest.getCurrencyKey(), -chestAmount));
+        user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(chest.getCurrencyKey(), -chestAmount));
     }
 }

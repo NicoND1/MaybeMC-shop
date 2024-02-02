@@ -1,6 +1,8 @@
 package net.maybemc.shop.lottery;
 
 import me.lucko.helper.scheduler.HelperExecutors;
+import net.maybemc.moogle.Moogle;
+import net.maybemc.moogle.objects.lottery.LotteryChestOpening;
 import net.maybemc.shop.lottery.config.LotteryConfig;
 import net.maybemc.shop.lottery.gui.LotterySpinGui;
 import net.maybemc.shop.lottery.item.LotteryItemInfo;
@@ -22,6 +24,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.meta.FireworkMeta;
 
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -35,6 +38,16 @@ public class LotteryWinListener implements Listener {
         this.config = config;
         this.languagePack = languagePack;
         Meybee.getInstance().registerProvider(this);
+    }
+
+    @EventHandler
+    public void onWin(LotteryWinEvent event) {
+        Moogle moogle = Meybee.getInstance().getProvider(Moogle.class);
+
+        LotteryChestOpening lotteryChestOpening = new LotteryChestOpening();
+        lotteryChestOpening.setChestId(event.getChest().getId());
+        lotteryChestOpening.setTime(new Date());
+        moogle.feed(lotteryChestOpening);
     }
 
     @EventHandler

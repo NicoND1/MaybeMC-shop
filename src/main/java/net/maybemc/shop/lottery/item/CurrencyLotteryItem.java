@@ -90,7 +90,7 @@ public class CurrencyLotteryItem implements LotteryItem {
 
     @Override
     public CompletableFuture<GiveResult> give(User target) {
-        return target.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(currencyKey, currencyAmount))
+        return target.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(currencyKey, currencyAmount))
             .thenApply(unused -> GiveResult.SUCCESS)
             .exceptionally(throwable -> {
                 Meybee.getLogger().log(Level.WARNING, "Error giving currency lottery item to " + target + ": " + currencyKey + "=" + currencyAmount, throwable);

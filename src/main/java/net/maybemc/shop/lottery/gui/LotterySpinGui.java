@@ -6,6 +6,7 @@ import me.lucko.helper.menu.Gui;
 import me.lucko.helper.scheduler.HelperExecutors;
 import me.lucko.helper.scheduler.Task;
 import net.maybemc.shop.lottery.LotteryChest;
+import net.maybemc.shop.lottery.LotteryWinEvent;
 import net.maybemc.shop.lottery.LotteryWinListener;
 import net.maybemc.shop.lottery.RandomItems;
 import net.maybemc.shop.lottery.item.LotteryItem;
@@ -19,6 +20,7 @@ import net.maybemc.meybee.api.user.UserRepository;
 import net.maybemc.playersynchro.player.SyncedPlayer;
 import net.maybemc.playersynchro.spigot.PlayerSynchronizationPlugin;
 import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -298,6 +300,9 @@ public class LotterySpinGui extends Gui {
             giveBackRunnable.run();
             return;
         }
+
+        LotteryWinEvent event = new LotteryWinEvent(chest, getWin());
+        Bukkit.getPluginManager().callEvent(event);
 
         Futures.addCallback(giveResult, new FutureCallback<>() {
             @Override

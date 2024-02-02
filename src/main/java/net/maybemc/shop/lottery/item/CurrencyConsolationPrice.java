@@ -50,7 +50,7 @@ public class CurrencyConsolationPrice implements ConsolationPrice {
 
     @Override
     public void giveTo(User user) {
-        user.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(currencyKey, currencyAmount));
+        user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(currencyKey, currencyAmount));
     }
 
     private LanguagePack getLanguagePack() {

@@ -142,7 +142,7 @@ public class LotteryCommand implements CommandExecutor {
                     amount *= -1;
                 }
 
-                target.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(chest.getCurrencyKey(), amount));
+                target.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(chest.getCurrencyKey(), amount));
                 player.sendMessage(languagePack.translate(user, "lottery-command-success-" + (amount > 0 ? "add" : "remove")));
                 return;
             }

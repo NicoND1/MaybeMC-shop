@@ -7,6 +7,7 @@ depend:
     - cosmetics
     - helper
     - LuckPerms
+    - moogle
 api-version: 1.19
 
 commands:

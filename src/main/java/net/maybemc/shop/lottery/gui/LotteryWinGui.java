@@ -118,6 +118,6 @@ public class LotteryWinGui extends Gui {
     }
 
     private void useChest(int chestAmount) {
-        user.getUserScope(User.WALLET_KEY).publish(PublisherType.DATABASE, Wallet.createUpdate(chest.getCurrencyKey(), -chestAmount));
+        user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(chest.getCurrencyKey(), -chestAmount));
     }
 }

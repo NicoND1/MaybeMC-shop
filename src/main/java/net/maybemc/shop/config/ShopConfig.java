@@ -26,6 +26,7 @@ public class ShopConfig implements GsonCreator {
     private IconRegistry iconRegistry;
     private List<ProductFactory> productFactories;
     private boolean enableLottery = false;
+    private boolean enableGreetings = false;
 
     @Override
     public @NotNull Gson createGson(@NotNull GsonProvider gsonProvider) {
