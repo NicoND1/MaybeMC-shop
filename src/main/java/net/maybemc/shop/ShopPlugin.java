@@ -13,6 +13,11 @@ import net.maybemc.shop.config.ShopConfig;
 import net.maybemc.shop.greeting.GreetingConfig;
 import net.maybemc.shop.greeting.GreetingListener;
 import net.maybemc.shop.gui.CatalogCategoryGuiUpdateTask;
+import net.maybemc.shop.headhunt.HeadhuntCommand;
+import net.maybemc.shop.headhunt.HeadhuntConfig;
+import net.maybemc.shop.headhunt.HeadhuntGlobalConfig;
+import net.maybemc.shop.headhunt.HeadhuntListener;
+import net.maybemc.shop.headhunt.HeadhuntService;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.lottery.LotteryWinListener;
 import net.maybemc.shop.lottery.config.LotteryCommand;
@@ -60,6 +65,9 @@ public class ShopPlugin extends JavaPlugin {
             if (shopConfig.isEnableGreetings()) {
                 enableGreetings();
             }
+            if (shopConfig.isEnableHeadhunt()) {
+                enableHeadhunt();
+            }
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }
@@ -98,6 +106,23 @@ public class ShopPlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new GreetingListener(config, languagePack), this);
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             exception.printStackTrace();
+        }
+    }
+
+    private void enableHeadhunt() {
+        GsonProvider gsonProvider = Meybee.getInstance().getProvider(GsonProvider.class);
+        try {
+            HeadhuntConfig config = gsonProvider.preLoadAndGetConfig(HeadhuntConfig.class);
+            HeadhuntGlobalConfig globalConfig = gsonProvider.preLoadAndGetConfig(HeadhuntGlobalConfig.class);
+
+            HeadhuntService service = new HeadhuntService(languagePack, globalConfig, config);
+            Meybee.getInstance().registerProvider(service);
+
+            Bukkit.getPluginManager().registerEvents(new HeadhuntListener(service), this);
+
+            getCommand("headhunt").setExecutor(new HeadhuntCommand());
+        } catch (IOException | InstantiationException | IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
     }
 }

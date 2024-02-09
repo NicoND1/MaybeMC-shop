@@ -68,6 +68,11 @@ public class GsonShopConfig extends MeybeeGson<ShopConfig> {
             enableGreetings = jsonObject.get("enableGreetings").getAsBoolean();
         }
 
-        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings);
+        boolean enableHeadhunt = false;
+        if (jsonObject.has("enableHeadhunt")) {
+            enableHeadhunt = jsonObject.get("enableHeadhunt").getAsBoolean();
+        }
+
+        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings, enableHeadhunt);
     }
 }

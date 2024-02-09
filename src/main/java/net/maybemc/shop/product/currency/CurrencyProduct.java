@@ -121,9 +121,6 @@ public class CurrencyProduct extends Product {
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-            .add("key", key)
-            .add("amount", amount)
-            .toString();
+        return "Currency (" + key + ", " + (isPrice ? -amount : amount) + ")";
     }
 }

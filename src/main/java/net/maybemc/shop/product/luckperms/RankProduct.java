@@ -73,32 +73,40 @@ public class RankProduct extends Product implements Compensatable {
     protected CompletableFuture<GiveResult> giveTo_(User user) {
         AtomicReference<GiveResult> resultReference = new AtomicReference<>(errorResult("nothing happened"));
         return LuckPermsProvider.get().getUserManager().modifyUser(user.getUniqueId(), lpUser -> {
-            InheritanceNode.Builder builder = InheritanceNode.builder(rankName);
-            if (durationUnit != null) {
-                builder = builder.expiry(duration, durationUnit);
-            }
+                InheritanceNode.Builder builder = InheritanceNode.builder(rankName);
+                if (durationUnit != null) {
+                    builder = builder.expiry(duration, durationUnit);
+                }
 
-            DataMutateResult.WithMergedNode add = lpUser.data().add(builder.build(), TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
-            switch (add.getResult()) {
-                case SUCCESS -> {
-                    resultReference.set(successResult());
+                DataMutateResult.WithMergedNode add = lpUser.data().add(builder.build(), TemporaryNodeMergeStrategy.ADD_NEW_DURATION_TO_EXISTING);
+                switch (add.getResult()) {
+                    case SUCCESS -> {
+                        resultReference.set(successResult());
+                    }
+                    case FAIL -> {
+                        resultReference.set(errorResult());
+                    }
+                    case FAIL_ALREADY_HAS -> {
+                        resultReference.set(alreadyOwnedResult());
+                    }
+                    case FAIL_LACKS -> {
+                        resultReference.set(errorResult("DataMutateResult=FAIL_LACKS"));
+                    }
                 }
-                case FAIL -> {
-                    resultReference.set(errorResult());
-                }
-                case FAIL_ALREADY_HAS -> {
-                    resultReference.set(alreadyOwnedResult());
-                }
-                case FAIL_LACKS -> {
-                    resultReference.set(errorResult("DataMutateResult=FAIL_LACKS"));
-                }
-            }
-        }).thenApply(unused -> resultReference.get())
+            }).thenApply(unused -> resultReference.get())
             .exceptionally(throwable -> errorResult(user, throwable, null));
     }
 
     @Override
     public @Nullable Product getCompensation() {
         return compensation;
+    }
+
+    @Override
+    public String toString() {
+        if (durationUnit != null) {
+            return "Rank (" + rankName + ") for " + duration + " " + durationUnit.name();
+        }
+        return "Rank (" + rankName + ")";
     }
 }

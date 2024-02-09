@@ -100,4 +100,12 @@ public class PermissionProduct extends Product implements Compensatable {
     public @Nullable Product getCompensation() {
         return compensation;
     }
+
+    @Override
+    public String toString() {
+        if (durationUnit != null) {
+            return "Permission (" + permission + ") for " + duration + " " + durationUnit.name();
+        }
+        return "Permission (" + permission + ")";
+    }
 }

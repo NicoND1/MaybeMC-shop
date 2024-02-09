@@ -36,6 +36,10 @@
       <id>codemc-snapshots</id>
       <url>https://repo.codemc.io/repository/maven-snapshots/</url>
     </repository>
+    <repository>
+      <id>papermc</id>
+      <url>https://repo.papermc.io/repository/maven-public/</url>
+    </repository>
   </repositories>
 
   <dependencies>
@@ -52,6 +56,13 @@
       <scope>provided</scope>
     </dependency>
     <dependency>
+      <groupId>io.papermc.paper</groupId>
+      <artifactId>paper-api</artifactId>
+      <version>1.20.2-R0.1-SNAPSHOT</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
       <groupId>com.comphenix.packetwrapper</groupId>
       <artifactId>PacketWrapper</artifactId>
       <version>1.20-2.2.1</version>
@@ -60,7 +71,7 @@
     <dependency>
       <groupId>net.maybemc.meybee</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.10.0</version>
+      <version>1.11.1</version>
       <scope>provided</scope>
     </dependency>
     <dependency>

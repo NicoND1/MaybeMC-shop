@@ -88,4 +88,9 @@ public class CosmeticProduct extends Product implements Ownable, Compensatable {
     public LanguagePack getLanguagePack() {
         return languagePack;
     }
+
+    @Override
+    public String toString() {
+        return "Cosmetic (" + cosmetic.getId() + ")";
+    }
 }
