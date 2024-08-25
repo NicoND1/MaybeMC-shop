@@ -15,8 +15,12 @@ import net.maybemc.shop.product.currency.CurrencyProduct;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -34,27 +38,50 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
     private int currencyIndex;
 
     public CatalogCategoryGui(Player player, LanguagePack languagePack, Gui previousGui, ShopCatalogCategory category) {
-        super(player, 4, languagePack, String.format("catalog-%s-category-%s-title", category.getCatalogName(), category.getName()));
+        super(player, category.getInventoryHeight(), languagePack, String.format("catalog-%s-category-%s-title", category.getCatalogName(), category.getName()));
         this.previousGui = previousGui;
         this.category = category;
-        this.products = Lists.partition(category.getProducts(), category.getProductSlots().length);
+        if (category.getProducts() != null) {
+            this.products = Lists.partition(category.getProducts(), category.getProductSlots().length);
+        } else {
+            this.products = null;
+        }
     }
 
     @Override
     public void redraw() {
         GlobalDesignConfig designConfig = Meybee.getInstance().getProvider(GlobalDesignConfig.class);
-        designConfig.drawGlass(this, user, 0, 3);
+        designConfig.drawGlass(this, user, 0, category.getInventoryHeight() - 1);
         setItem(4, category.iconBuilder(user).buildItem().build());
         if (previousGui != null) {
-            setItem(27, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
+            setItem((category.getInventoryHeight() - 1) * 9, ItemStackBuilder.of(designConfig.getBackItemFor(user)).buildConsumer(event -> {
                 previousGui.open();
 
                 getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
             }));
         }
 
+        if (products == null) {
+            drawSubCategories();
+        } else {
+            drawProducts(designConfig);
+        }
+    }
+
+    private void drawSubCategories() {
+        for (ShopCatalogCategory subCategory : category.getSubCategories()) {
+            setItem(subCategory.getSlot(), ItemStackBuilder.of(subCategory.buildIcon(user)).buildConsumer(event -> {
+                Gui nextGui = new CatalogCategoryGui(getPlayer(), languagePack, this, subCategory);
+                nextGui.open();
+
+                getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
+            }));
+        }
+    }
+
+    private void drawProducts(GlobalDesignConfig designConfig) {
         if (page == 0 && products.size() > 1) {
-            setItem(35, ItemStackBuilder.of(designConfig.getNextPageItemFor(user)).buildConsumer(event -> {
+            setItem(category.getInventoryHeight() * 9 + 8, ItemStackBuilder.of(designConfig.getNextPageItemFor(user)).buildConsumer(event -> {
                 page++;
                 redraw();
 
@@ -62,7 +89,7 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
             }));
         }
         if (page > 0 && page == products.size() - 1) {
-            setItem(34, ItemStackBuilder.of(designConfig.getPreviousPageItemFor(user)).buildConsumer(event -> {
+            setItem(category.getInventoryHeight() * 9 + 7, ItemStackBuilder.of(designConfig.getPreviousPageItemFor(user)).buildConsumer(event -> {
                 page--;
                 redraw();
 
@@ -73,7 +100,7 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
         List<Product> products = this.products.get(page);
         needsRedraw = false;
         for (Product product : products) {
-            if (product.getPossiblePrices().size() > 1) {
+            if (product.getPossiblePrices().size() > 1 && !product.bundlePrices()) {
                 needsRedraw = true; // TODO: Test, this doesn't make any sense in my head
                 break;
             }
@@ -92,10 +119,10 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
                 public void onSuccess(Product.AffordResult affordResult) {
                     switch (affordResult.status()) {
                         case SUCCESS -> {
-                            setPriceItem(priceSlot, product, price);
+                            setPriceItem(priceSlot, product, price, affordResult.insufficientCurrencies());
                         }
                         case INVALID_CURRENCY -> {
-                            setItem(priceSlot, ItemStackBuilder.of(price.buildIcon(user)).buildConsumer(event -> {
+                            setItem(priceSlot, priceIconBuilder(product, price, affordResult.insufficientCurrencies()).buildConsumer(event -> {
                                 getPlayer().sendMessage(languagePack.translate(user, "catalog-category-gui-canafford-error"));
                             }));
                         }
@@ -122,7 +149,7 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
                             }
                         }
                         case CANT_AFFORD -> {
-                            setItem(priceSlot, ItemStackBuilder.of(price.buildIcon(user)).buildConsumer(event -> {
+                            setItem(priceSlot, priceIconBuilder(product, price, affordResult.insufficientCurrencies()).buildConsumer(event -> {
                                 if (affordResult.messageKey() != null) {
                                     getPlayer().sendMessage(languagePack.translate(user, "catalog-category-gui-cantafford", languagePack.translate(user, affordResult.messageKey(), affordResult.remainingAmount())));
                                 } else {
@@ -146,17 +173,45 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
                         getPlayer().sendMessage(languagePack.translate(user, "catalog-category-gui-canafford-error"));
                     }));
                 }
-            }, HelperExecutors.sync(), 1L, TimeUnit.SECONDS);
+            }, HelperExecutors.sync(), 5L, TimeUnit.SECONDS);
         }
     }
 
-    private void setPriceItem(int slot, Product product, CurrencyProduct price) {
-        setItem(slot, ItemStackBuilder.of(price.buildIcon(user)).buildConsumer(event -> {
+    private void setPriceItem(int slot, Product product, CurrencyProduct price, List<String> insufficientCurrencies) {
+        setItem(slot, priceIconBuilder(product, price, insufficientCurrencies).buildConsumer(event -> {
             Gui confirmGui = new ConfirmPurchaseGui(getPlayer(), languagePack, CatalogCategoryGui.this, product, price);
             confirmGui.open();
 
             getPlayer().playSound(getPlayer(), Sound.UI_BUTTON_CLICK, 1F, 1F);
         }));
+    }
+
+    private ItemStackBuilder priceIconBuilder(Product product, CurrencyProduct price, List<String> insufficientCurrencies) {
+        ItemStackBuilder iconBuilder;
+        List<String> lore = new ArrayList<>(Arrays.asList(languagePack.translate(user, "catalog-category-gui-price-lore-header").split("\n")));
+
+        if (product.bundlePrices()) {
+            for (CurrencyProduct possiblePrice : product.getPossiblePrices()) {
+                lore.add(possiblePrice.translateShortLore(user, !insufficientCurrencies.contains(possiblePrice.getCurrencyKey())));
+            }
+
+            iconBuilder = ItemStackBuilder.of(Material.BUNDLE)
+                .transformMeta(itemMeta -> {
+                    if (itemMeta instanceof BundleMeta bundleMeta) {
+                        for (CurrencyProduct possiblePrice : product.getPossiblePrices()) {
+                            bundleMeta.addItem(possiblePrice.buildIcon(user));
+                        }
+                    }
+                    itemMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+                })
+                .name(languagePack.translate(user, "product-price-bundle"));
+        } else {
+            iconBuilder = ItemStackBuilder.of(price.buildIcon(user));
+            lore.add(price.translateShortLore(user, !insufficientCurrencies.contains(price.getCurrencyKey())));
+        }
+
+        lore.add(languagePack.translate(user, "catalog-category-gui-price-lore-footer"));
+        return iconBuilder.clearLore().lore(lore);
     }
 
     @Override

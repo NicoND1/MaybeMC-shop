@@ -28,7 +28,7 @@ public class HeadhunterPublisher extends DatabasePublisher<Headhunter> {
 
     @Override
     public @NotNull CompletableFuture<Void> publish(UserScope<Headhunter> userScope, Headhunter value) {
-        if (value.getNewComponentIds().isEmpty()) {
+        if (value.getNewComponentIds().isEmpty() && value.getNewCollectedComponents().isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
         return super.publish(userScope, value);
@@ -61,6 +61,7 @@ public class HeadhunterPublisher extends DatabasePublisher<Headhunter> {
                 insertRewards.setString(3, newCollectedComponent);
                 insertRewards.addBatch();
             }
+
             insert.executeBatch();
             insertRewards.executeBatch();
         }

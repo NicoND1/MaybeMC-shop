@@ -44,8 +44,17 @@ public class ConfirmPurchaseGui extends CommonGui {
             }));
         }
 
-        setItem(12, product.iconBuilder(user).buildItem().build());
-        setItem(14, price.iconBuilder(user).clearLore().buildItem().build());
+        if (product.bundlePrices()) {
+            setItem(11, product.iconBuilder(user).buildItem().build());
+
+            int slot = 13;
+            for (CurrencyProduct possiblePrice : product.getPossiblePrices()) {
+                setItem(slot++, possiblePrice.iconBuilder(user).clearLore().buildItem().build());
+            }
+        } else {
+            setItem(12, product.iconBuilder(user).buildItem().build());
+            setItem(14, price.iconBuilder(user).clearLore().buildItem().build());
+        }
 
         setItem(17, ItemStackBuilder.of(Material.PLAYER_HEAD)
             .texture("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTkyZTMxZmZiNTljOTBhYjA4ZmM5ZGMxZmUyNjgwMjAzNWEzYTQ3YzQyZmVlNjM0MjNiY2RiNDI2MmVjYjliNiJ9fX0=")

@@ -3,6 +3,7 @@ package net.maybemc.shop.product;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.maybemc.meybee.api.future.Futures;
 import net.maybemc.meybee.api.user.User;
 import net.maybemc.meybee.api.user.scope.publisher.PublisherType;
 import net.maybemc.shop.Displayable;
@@ -13,6 +14,7 @@ import net.maybemc.shop.product.limit.Limitation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -23,10 +25,12 @@ import java.util.logging.Level;
  */
 public abstract class Product implements Displayable {
     private final List<CurrencyProduct> possiblePrices;
+    private boolean bundlePrices;
     private final Limitation limitation;
 
     public Product(JsonObject configuration, JsonDeserializationContext deserializationContext) {
         this.possiblePrices = new ArrayList<>();
+        this.bundlePrices = false;
 
         if (configuration.has("price")) {
             JsonElement priceObject = configuration.get("price");
@@ -36,6 +40,11 @@ public abstract class Product implements Displayable {
                 }
             } else {
                 addPrice(priceObject, deserializationContext);
+            }
+
+            JsonElement bundlePricesElement = configuration.get("bundlePrices");
+            if (bundlePricesElement != null) {
+                this.bundlePrices = configuration.get("bundlePrices").getAsBoolean();
             }
         }
 
@@ -76,7 +85,7 @@ public abstract class Product implements Displayable {
     private CompletableFuture<AffordResult> canAffordTestLimitation(User user) {
         return user.getUserScope(ActiveLimitations.SCOPE_KEY).loadValue().thenApply(activeLimitations -> {
             if (activeLimitations.isLimited(limitation.key())) {
-                return new AffordResult(AffordResultStatus.COOLDOWN, activeLimitations.getRemainingTime(limitation.key()), null);
+                return new AffordResult(AffordResultStatus.COOLDOWN, activeLimitations.getRemainingTime(limitation.key()), Collections.emptyList(), null);
             }
             return null;
         });
@@ -87,9 +96,25 @@ public abstract class Product implements Displayable {
             return CompletableFuture.completedFuture(AffordResult.NOT_SOLD);
         }
 
-        for (CurrencyProduct possiblePrice : possiblePrices) {
-            if (possiblePrice.getCurrencyKey().equals(currencyKey)) {
-                return possiblePrice.canAfford(user);
+        if (bundlePrices()) {
+            return Futures.join(possiblePrices.stream().map(price -> price.canAfford(user)).toList()).thenApply(affordResults -> {
+                List<String> insufficientCurrencies = new ArrayList<>();
+                for (AffordResult affordResult : affordResults) {
+                    if (affordResult.insufficientCurrencies() != null && affordResult != AffordResult.SUCCESS) {
+                        insufficientCurrencies.addAll(affordResult.insufficientCurrencies());
+                    }
+                }
+
+                if (insufficientCurrencies.isEmpty()) {
+                    return AffordResult.SUCCESS;
+                }
+                return new AffordResult(AffordResultStatus.CANT_AFFORD, -1, insufficientCurrencies, null);
+            });
+        } else {
+            for (CurrencyProduct possiblePrice : possiblePrices) {
+                if (possiblePrice.getCurrencyKey().equals(currencyKey)) {
+                    return possiblePrice.canAfford(user);
+                }
             }
         }
         return CompletableFuture.completedFuture(AffordResult.INVALID_CURRENCY);
@@ -160,6 +185,10 @@ public abstract class Product implements Displayable {
         return errorResult(context);
     }
 
+    public boolean bundlePrices() {
+        return bundlePrices;
+    }
+
     public static record GiveResult(GiveResultStatus status, @Nullable String errorContext,
                                     @Nullable Displayable compensation) {
         private static final GiveResult SUCCESS = new GiveResult(GiveResultStatus.SUCCESS, null, null);
@@ -189,10 +218,11 @@ public abstract class Product implements Displayable {
         ERROR
     }
 
-    public static record AffordResult(AffordResultStatus status, long remainingAmount, @Nullable String messageKey) {
-        public static final AffordResult SUCCESS = new AffordResult(AffordResultStatus.SUCCESS, -1, null);
-        public static final AffordResult NOT_SOLD = new AffordResult(AffordResultStatus.NOT_SOLD, -1, null);
-        public static final AffordResult INVALID_CURRENCY = new AffordResult(AffordResultStatus.INVALID_CURRENCY, -1, null);
+    public static record AffordResult(AffordResultStatus status, long remainingAmount,
+                                      List<String> insufficientCurrencies, @Nullable String messageKey) {
+        public static final AffordResult SUCCESS = new AffordResult(AffordResultStatus.SUCCESS, -1, Collections.emptyList(), null);
+        public static final AffordResult NOT_SOLD = new AffordResult(AffordResultStatus.NOT_SOLD, -1, Collections.emptyList(), null);
+        public static final AffordResult INVALID_CURRENCY = new AffordResult(AffordResultStatus.INVALID_CURRENCY, -1, Collections.emptyList(), null);
 
         public boolean canAfford() {
             return status == AffordResultStatus.SUCCESS;

@@ -14,6 +14,7 @@ import net.maybemc.meybee.spigot.config.GlobalDesignConfig;
 import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.product.Product;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -104,7 +105,7 @@ public class HeadhuntGui extends Gui {
             String collectState = translateState(component.getName(), collectable.get());
             String products = activeHeadhunt.getComponentRewards().get(component.getName()).stream()
                 .map(product -> product.translateName(user))
-                .collect(Collectors.joining(languagePack.translate(user, "headhunt-gui-collect-rewards-seperator")));
+                .collect(Collectors.joining(languagePack.translate(user, "headhunt-gui-collect-rewards-separator")));
             setItem(component.getSlot(), ItemStackBuilder.of(component.getIcon().clone())
                 .amount(Math.max(1, totalCount))
                 .hideAttributes()
@@ -147,6 +148,7 @@ public class HeadhuntGui extends Gui {
         getPlayer().sendMessage(languagePack.translate(user, "headhunt-gui-collect-rewards", products, rewards.size()));
 
         headhunter.collectComponent(componentName);
+        getPlayer().playSound(getPlayer(), Sound.ENTITY_PLAYER_LEVELUP, 1F, 1F);
     }
 
     private String translateState(String componentName, boolean collectable) {

@@ -1,6 +1,5 @@
 package net.maybemc.shop.product.currency;
 
-import com.google.common.base.MoreObjects;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import net.maybemc.meybee.api.user.User;
@@ -11,8 +10,10 @@ import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.icon.registry.RegistryIconSupplier;
 import net.maybemc.shop.product.Product;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -25,6 +26,8 @@ public class CurrencyProduct extends Product {
     private final IconSupplier iconSupplier;
 
     private boolean isPrice;
+    private Integer priceReductionFlat;
+    private Double priceReductionPercentage;
 
     public CurrencyProduct(JsonObject configuration, JsonDeserializationContext deserializationContext) {
         super(configuration, deserializationContext);
@@ -34,6 +37,13 @@ public class CurrencyProduct extends Product {
             this.amount = object.get("amount").getAsInt();
         } else {
             this.amount = 1;
+        }
+
+        if (object.has("priceReductionFlat")) {
+            this.priceReductionFlat = object.get("priceReductionFlat").getAsInt();
+        }
+        if (object.has("priceReductionPercentage")) {
+            this.priceReductionPercentage = object.get("priceReductionPercentage").getAsDouble();
         }
 
         this.iconSupplier = new RegistryIconSupplier("currency-" + key);
@@ -50,7 +60,7 @@ public class CurrencyProduct extends Product {
                 return AffordResult.SUCCESS;
             } else {
                 int remainingAmount = amount - currency.getValue();
-                return new AffordResult(AffordResultStatus.CANT_AFFORD, remainingAmount, "product-currency-" + key + "-name");
+                return new AffordResult(AffordResultStatus.CANT_AFFORD, remainingAmount, List.of(key), "product-currency-" + key + "-name");
             }
         });
     }
@@ -88,27 +98,43 @@ public class CurrencyProduct extends Product {
     @Override
     public @Nullable String[] translateLore(User viewer) {
         if (isPrice) {
-            return getLanguagePack().translate(
-                viewer,
-                String.format("product-currency-%s-price-lore", key),
-                amount
-            ).split("\n");
+            return translatePriceLore(viewer).split("\n");
         } else {
-            return getLanguagePack().translate(
-                viewer,
-                String.format("product-currency-%s-lore", key),
-                amount
-            ).split("\n");
+            return getLanguagePack().translate(viewer, "product-currency-" + key + "-lore", amount).split("\n");
         }
+    }
+
+    public @NotNull String translateShortLore(User viewer, boolean affordable) {
+        return translatePriceLore(viewer) + " " + getLanguagePack().translate(viewer, "product-price-" + (affordable ? "affordable" : "not-affordable"));
+    }
+
+    private String translatePriceLore(User viewer) {
+        if (priceReductionFlat != null) {
+            return getLanguagePack().translate(viewer, "product-currency-" + key + "-price-reduced-flat-lore", amount, getPrice(), priceReductionFlat);
+        } else if (priceReductionPercentage != null) {
+            return getLanguagePack().translate(viewer, "product-currency-" + key + "-price-reduced-percentage-lore", amount, getPrice(), priceReductionPercentage * 100.0D);
+        }
+
+        return getLanguagePack().translate(viewer, "product-currency-" + key + "-price-lore", amount);
     }
 
     @Override
     protected CompletableFuture<GiveResult> giveTo_(User user) {
-        return user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(key, isPrice ? -amount : amount)).thenApply(unused -> {
+        return user.getUserScope(User.WALLET_KEY).publish(PublisherType.ALL, Wallet.createUpdate(key, isPrice ? -getPrice() : amount)).thenApply(unused -> {
             return successResult();
         }).exceptionally(throwable -> {
             return errorResult(user, throwable, "key=" + key);
         });
+    }
+
+    private int getPrice() {
+        if (priceReductionFlat != null) {
+            return amount - priceReductionFlat;
+        } else if (priceReductionPercentage != null) {
+            return (int) (amount * (1 - priceReductionPercentage));
+        } else {
+            return amount;
+        }
     }
 
     public String getCurrencyKey() {
@@ -121,6 +147,11 @@ public class CurrencyProduct extends Product {
 
     @Override
     public String toString() {
+        if (priceReductionFlat != null) {
+            return "Currency (" + key + ", " + (isPrice ? -amount : amount) + ", " + priceReductionFlat + ")";
+        } else if (priceReductionPercentage != null) {
+            return "Currency (" + key + ", " + (isPrice ? -amount : amount) + ", " + priceReductionPercentage + ")";
+        }
         return "Currency (" + key + ", " + (isPrice ? -amount : amount) + ")";
     }
 }
