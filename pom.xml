@@ -6,12 +6,12 @@
 
   <groupId>net.maybemc</groupId>
   <artifactId>shop</artifactId>
-  <version>1.2.0</version>
+  <version>1.3.0</version>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
     <cloudnet.version>3.4.0-RELEASE</cloudnet.version>
   </properties>
 
@@ -46,19 +46,19 @@
     <dependency>
       <groupId>org.spigotmc</groupId>
       <artifactId>spigot-api</artifactId>
-      <version>1.20.2-R0.1-SNAPSHOT</version>
+      <version>1.21-R0.1-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.spigotmc</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.20.2-R0.1-SNAPSHOT</version>
+      <version>1.21-R0.1-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>io.papermc.paper</groupId>
       <artifactId>paper-api</artifactId>
-      <version>1.20.2-R0.1-SNAPSHOT</version>
+      <version>1.21-R0.1-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
 
@@ -71,7 +71,7 @@
     <dependency>
       <groupId>net.maybemc.meybee</groupId>
       <artifactId>spigot</artifactId>
-      <version>1.11.1</version>
+      <version>1.12.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
