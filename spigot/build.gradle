@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+dependencies {
+    api libs.net.wesjd.anvilgui
+    compileOnly libs.org.spigotmc.spigot.api
+    compileOnly libs.org.spigotmc.spigot
+    compileOnly libs.io.papermc.paper.paper.api
+    compileOnly libs.com.comphenix.packetwrapper.packetwrapper
+    compileOnly libs.net.maybemc.meybee.spigot
+    compileOnly libs.me.lucko.helper
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.bridge
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.driver
+    compileOnly libs.com.comphenix.protocol.protocollib
+    compileOnly libs.net.maybemc.cosmetics.spigot
+    compileOnly libs.net.maybemc.player.synchronization.spigot
+    compileOnly libs.net.maybemc.moogle.spigot
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            artifactId = 'spigot'
+        }
+    }
+}

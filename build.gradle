@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+    alias(libs.plugins.lombok)
+}
+
+allprojects {
+    apply plugin: 'java-library'
+    apply plugin: libs.plugins.lombok.get().pluginId
+
+    group 'net.maybemc.shop'
+    version '2.0.0-SNAPSHOT'
+
+    compileJava {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+        options.encoding = 'UTF-8'
+    }
+
+    java {
+        withSourcesJar()
+        //withJavadocJar()
+    }
+
+    repositories {
+        mavenLocal()
+
+        maven {
+            url = uri('https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-snapshots')
+        }
+
+        maven {
+            url = uri('https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-releases')
+        }
+
+        maven {
+            url = uri('https://repo.cloudnetservice.eu/repository/releases/')
+        }
+
+        maven {
+            url = uri('https://repo.dmulloy2.net/repository/public/')
+        }
+
+        maven {
+            url = uri('https://repo.codemc.io/repository/maven-snapshots/')
+        }
+
+        maven {
+            url = uri('https://repo.papermc.io/repository/maven-public/')
+        }
+
+        maven {
+            url = uri('https://repo.maven.apache.org/maven2/')
+        }
+    }
+
+    dependencies {
+        compileOnly libs.annotations
+        compileOnly libs.net.maybemc.meybee.common
+        compileOnly libs.org.projectlombok.lombok
+        compileOnly libs.de.dytanic.cloudnet.cloudnet.wrapper.jvm
+        compileOnly libs.net.luckperms.api
+    }
+
+}
+
