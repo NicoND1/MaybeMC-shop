@@ -4,4 +4,5 @@
 
 rootProject.name = 'shop'
 include 'spigot'
+include 'rest'
 

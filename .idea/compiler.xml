@@ -10,6 +10,8 @@
         <module name="shop.test" />
         <module name="shop.spigot.main" />
         <module name="shop.main" />
+        <module name="shop.rest.test" />
+        <module name="shop.rest.main" />
         <module name="shop.spigot.test" />
       </profile>
     </annotationProcessing>
