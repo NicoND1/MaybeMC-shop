@@ -1,17 +1,66 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
     id 'java'
+    alias(libs.plugins.boot)
 }
 
+apply plugin: libs.plugins.dependencymanagement.get().pluginId
+apply plugin: libs.plugins.boot.get().pluginId
+
 group = 'net.maybemc.shop'
-version = '2.0.0-SNAPSHOT'
+version = parent.version
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
+    implementation project(":common")
+
+    implementation libs.net.maybemc.moogle.common
+    implementation libs.net.maybemc.moogle.objects
+
+    implementation platform(SpringBootPlugin.BOM_COORDINATES)
+
+    implementation libs.spring.boot.starter.parent
+    implementation libs.spring.boot.starter.web
+    implementation libs.spring.boot.autoconfigure
+    implementation libs.spring.boot.starter.security
+    implementation libs.spring.boot.starter.validation
+
+    implementation libs.log4j
+
+    annotationProcessor "org.projectlombok:lombok:1.18.30"
+
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom(SpringBootPlugin.BOM_COORDINATES)
+    }
+}
+
+springBoot {
+    mainClass = 'net.maybemc.shop.rest.Launcher'
+    buildInfo()
+}
+
+jar {
+    enabled = true
+    dependsOn(":common:build")
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+
+    manifest {
+        attributes('Main-Class': 'net.maybemc.shop.rest.Launcher')
+    }
 }
 
 test {

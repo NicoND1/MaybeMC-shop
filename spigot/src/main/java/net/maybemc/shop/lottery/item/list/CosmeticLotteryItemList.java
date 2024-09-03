@@ -141,7 +141,7 @@ public class CosmeticLotteryItemList implements LotteryItemList {
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(categories);
+        return Objects.hashCode((Object) categories);
     }
 
     @Override

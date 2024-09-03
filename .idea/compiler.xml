@@ -12,7 +12,9 @@
         <module name="shop.main" />
         <module name="shop.rest.test" />
         <module name="shop.rest.main" />
+        <module name="shop.common.main" />
         <module name="shop.spigot.test" />
+        <module name="shop.common.test" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="21" />

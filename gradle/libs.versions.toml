@@ -12,12 +12,13 @@ me-lucko-helper = "5.9.0"
 net-luckperms-api = "5.3"
 net-maybemc-cosmetics-spigot = "1.0.0"
 net-maybemc-meybee = "1.12.0"
-net-maybemc-moogle-spigot = "1.0.0-SNAPSHOT"
+net-maybemc-moogle = "1.0.0-SNAPSHOT"
 net-maybemc-player-synchronization-spigot = "1.0.0"
 net-wesjd-anvilgui = "1.7.0-SNAPSHOT"
 org-projectlombok-lombok = "1.18.30"
 org-spigotmc-spigot = "1.21-R0.1-SNAPSHOT"
 org-spigotmc-spigot-api = "1.21-R0.1-SNAPSHOT"
+spring-boot = "3.1.4"
 
 [libraries]
 com-comphenix-packetwrapper-packetwrapper = { module = "com.comphenix.packetwrapper:PacketWrapper", version.ref = "com-comphenix-packetwrapper-packetwrapper" }
@@ -31,7 +32,9 @@ net-luckperms-api = { module = "net.luckperms:api", version.ref = "net-luckperms
 net-maybemc-cosmetics-spigot = { module = "net.maybemc.cosmetics:spigot", version.ref = "net-maybemc-cosmetics-spigot" }
 net-maybemc-meybee-common = { module = "net.maybemc.meybee:common", version.ref = "net-maybemc-meybee" }
 net-maybemc-meybee-spigot = { module = "net.maybemc.meybee:spigot", version.ref = "net-maybemc-meybee" }
-net-maybemc-moogle-spigot = { module = "net.maybemc.moogle:spigot", version.ref = "net-maybemc-moogle-spigot" }
+net-maybemc-moogle-spigot = { module = "net.maybemc.moogle:spigot", version.ref = "net-maybemc-moogle" }
+net-maybemc-moogle-common = { module = "net.maybemc.moogle:common", version.ref = "net-maybemc-moogle"}
+net-maybemc-moogle-objects = { module = "net.maybemc.moogle:objects", version.ref = "net-maybemc-moogle"}
 net-maybemc-player-synchronization-spigot = { module = "net.maybemc.player-synchronization:spigot", version.ref = "net-maybemc-player-synchronization-spigot" }
 net-wesjd-anvilgui = { module = "net.wesjd:anvilgui", version.ref = "net-wesjd-anvilgui" }
 org-projectlombok-lombok = { module = "org.projectlombok:lombok", version.ref = "org-projectlombok-lombok" }
@@ -39,5 +42,16 @@ org-spigotmc-spigot = { module = "org.spigotmc:spigot", version.ref = "org-spigo
 org-spigotmc-spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "org-spigotmc-spigot-api" }
 annotations = "org.jetbrains:annotations:24.0.1"
 
+spring-boot-starter-parent =  { module = "org.springframework.boot:spring-boot-starter-parent", version.ref = "spring-boot" }
+spring-boot-starter-web =  { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }
+spring-boot-starter-webflux =  { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
+spring-boot-autoconfigure =  { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
+spring-boot-starter-security =  { module = "org.springframework.boot:spring-boot-starter-security", version.ref = "spring-boot" }
+spring-boot-starter-validation =  { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "spring-boot" }
+
+log4j = "org.apache.logging.log4j:log4j-core:2.20.0"
+
 [plugins]
 lombok = "io.freefair.lombok:8.6"
+boot = "org.springframework.boot:3.1.0"
+dependencymanagement = "io.spring.dependency-management:1.1.2"
