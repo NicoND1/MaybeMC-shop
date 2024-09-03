@@ -1,0 +1,31 @@
+<div class="mbmc-shop-pass-viewlet-container">
+  <div class="mbmc-shop-pass-viewlet-metadata-container">
+    <a>ID ({{ this.pass?.id }})</a>
+  </div>
+
+  <div class="mbmc-shop-pass-viewlet-name-container">
+    <a>Name</a>
+
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput [ngModel]="this.pass?.name">
+    </mat-form-field>
+    <a>{{ this.pass?.name }}</a>
+  </div>
+
+  <div class="mbmc-shop-pass-viewlet-time-container">
+    <a>Time: {{ this.pass?.startTime | date }} - {{ this.pass?.endTime | date }}</a>
+  </div>
+
+  <div class="mbmc-shop-pass-viewlet-levels-container">
+    <app-pass-viewlet-levels [pass]="this.pass"></app-pass-viewlet-levels>
+  </div>
+
+  <div class="mbmc-shop-pass-viewlet-rewards-container">
+    <app-pass-viewlet-rewards [pass]="this.pass"></app-pass-viewlet-rewards>
+  </div>
+
+  <div class="mbmc-shop-pass-viewlet-actions-container">
+    <app-pass-viewlet-actions [pass]="this.pass"></app-pass-viewlet-actions>
+  </div>
+</div>

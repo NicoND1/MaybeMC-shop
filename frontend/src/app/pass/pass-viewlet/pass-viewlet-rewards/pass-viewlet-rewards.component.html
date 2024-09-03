@@ -1,0 +1,44 @@
+<table mat-table [dataSource]="this.rewards" class="mat-elevation-z8">
+  <ng-container matColumnDef="id">
+    <th mat-header-cell *matHeaderCellDef> ID</th>
+    <td mat-cell *matCellDef="let element"> {{ element.id }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="level">
+    <th mat-header-cell *matHeaderCellDef> Level</th>
+    <td mat-cell *matCellDef="let element">
+      @if (element.id) {
+        {{ element.levels }}
+      } @else {
+        <input [(ngModel)]="element.levels">
+      }
+    </td>
+  </ng-container>
+
+  <ng-container matColumnDef="product">
+    <th mat-header-cell *matHeaderCellDef> Belohnung</th>
+    <td mat-cell *matCellDef="let element">
+      <app-product [readOnly]="this.readOnly" [data]="element.product" (dataChange)="handleDataChange($event, element)"></app-product>
+    </td>
+  </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef> Aktionen</th>
+    <td mat-cell *matCellDef="let element">
+      <button mat-icon-button (click)="deleteReward(element)">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
+
+<button mat-fab (click)="addReward()">
+  <mat-icon>add</mat-icon>
+</button>
+
+<input type="checkbox" [(ngModel)]="this.readOnly" (ngModelChange)="this.save()">
+
+{{this.rewards | json}}

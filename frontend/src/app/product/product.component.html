@@ -1,1 +1,27 @@
-<p>product works!</p>
+@if (this.readOnly) {
+  <mat-label>{{ this.type }} (</mat-label>
+} @else {
+  <mat-form-field>
+    <mat-label>Type</mat-label>
+    <mat-select [(ngModel)]="this.type">
+      @for (type of types(); track type) {
+        <mat-option [value]="type">{{ type }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}
+
+@switch (this.data?.type) {
+  @case (ProductTypes.CURRENCY) {
+    <app-product-type-currency [readOnly]="this.readOnly" [jsonRaw]="this.data?.jsonRaw"
+                               (dataChange)="handleDataChange($event)"></app-product-type-currency>
+  }
+  @case (ProductTypes.COSMETIC) {
+    <app-product-type-cosmetic [readOnly]="this.readOnly" [jsonRaw]="this.data?.jsonRaw"
+                               (dataChange)="handleDataChange($event)"></app-product-type-cosmetic>
+  }
+}
+
+@if (this.readOnly) {
+  <mat-label>)</mat-label>
+}

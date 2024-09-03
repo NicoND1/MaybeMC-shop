@@ -1,0 +1,15 @@
+@if (this.readOnly) {
+  <mat-label>{{ this.data?.key }}</mat-label>
+  <mat-label>=</mat-label>
+  <mat-label>{{ this.data?.amount }}</mat-label>
+} @else {
+  <mat-form-field>
+    <mat-label>Key</mat-label>
+    <input matInput [(ngModel)]="this.data!.key" (ngModelChange)="this.change()">
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Amount</mat-label>
+    <input matInput [(ngModel)]="this.data!.amount" (ngModelChange)="this.change()">
+  </mat-form-field>
+}
