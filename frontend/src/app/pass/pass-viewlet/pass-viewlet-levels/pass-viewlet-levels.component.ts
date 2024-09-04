@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnChanges, OnInit, SimpleChanges} from '@angular/core';
 import {
   MatCell,
   MatCellDef,
@@ -10,7 +10,7 @@ import {
 import {PassDependent, PassLevel} from "../../pass-entities";
 import {MatPaginator} from "@angular/material/paginator";
 import {JsonPipe} from "@angular/common";
-import {MatFabButton} from "@angular/material/button";
+import {MatFabButton, MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {FormsModule} from "@angular/forms";
 
@@ -28,17 +28,23 @@ import {FormsModule} from "@angular/forms";
     JsonPipe,
     MatFabButton,
     MatIcon,
-    FormsModule
+    FormsModule,
+    MatIconButton
   ],
   templateUrl: './pass-viewlet-levels.component.html',
   styleUrl: './pass-viewlet-levels.component.scss'
 })
-export class PassViewletLevelsComponent extends PassDependent implements OnInit {
-  displayedColumns: string[] = ['id', 'level', 'experience'];
+export class PassViewletLevelsComponent extends PassDependent implements OnInit, OnChanges {
+  displayedColumns: string[] = ['id', 'level', 'experience', 'actions'];
   levels: PassLevel[] = [];
 
   ngOnInit() {
-    this.levels = this.pass!.levels;
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (this.pass) {
+      this.levels = this.pass.levels;
+    }
   }
 
   addLevel() {
@@ -48,7 +54,9 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit 
 
     let freeLevel = this.nextFreeLevel();
     this.levels = [...this.levels, {id: undefined, level: freeLevel[0], experience: freeLevel[1]}];
-    this.pass!.levels = this.levels;
+    if (this.pass) {
+      this.pass.levels = this.levels;
+    }
   }
 
   private nextFreeLevel() {
@@ -61,5 +69,9 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit 
       }
     }
     return [l, e];
+  }
+
+  deleteLevel(element: PassLevel) {
+    this.levels = this.levels.filter(value => value !== element);
   }
 }

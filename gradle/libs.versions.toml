@@ -19,6 +19,7 @@ org-projectlombok-lombok = "1.18.30"
 org-spigotmc-spigot = "1.21-R0.1-SNAPSHOT"
 org-spigotmc-spigot-api = "1.21-R0.1-SNAPSHOT"
 spring-boot = "3.1.4"
+netty = "4.1.86.Final"
 
 [libraries]
 com-comphenix-packetwrapper-packetwrapper = { module = "com.comphenix.packetwrapper:PacketWrapper", version.ref = "com-comphenix-packetwrapper-packetwrapper" }
@@ -33,8 +34,8 @@ net-maybemc-cosmetics-spigot = { module = "net.maybemc.cosmetics:spigot", versio
 net-maybemc-meybee-common = { module = "net.maybemc.meybee:common", version.ref = "net-maybemc-meybee" }
 net-maybemc-meybee-spigot = { module = "net.maybemc.meybee:spigot", version.ref = "net-maybemc-meybee" }
 net-maybemc-moogle-spigot = { module = "net.maybemc.moogle:spigot", version.ref = "net-maybemc-moogle" }
-net-maybemc-moogle-common = { module = "net.maybemc.moogle:common", version.ref = "net-maybemc-moogle"}
-net-maybemc-moogle-objects = { module = "net.maybemc.moogle:objects", version.ref = "net-maybemc-moogle"}
+net-maybemc-moogle-common = { module = "net.maybemc.moogle:common", version.ref = "net-maybemc-moogle" }
+net-maybemc-moogle-objects = { module = "net.maybemc.moogle:objects", version.ref = "net-maybemc-moogle" }
 net-maybemc-player-synchronization-spigot = { module = "net.maybemc.player-synchronization:spigot", version.ref = "net-maybemc-player-synchronization-spigot" }
 net-wesjd-anvilgui = { module = "net.wesjd:anvilgui", version.ref = "net-wesjd-anvilgui" }
 org-projectlombok-lombok = { module = "org.projectlombok:lombok", version.ref = "org-projectlombok-lombok" }
@@ -42,12 +43,17 @@ org-spigotmc-spigot = { module = "org.spigotmc:spigot", version.ref = "org-spigo
 org-spigotmc-spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "org-spigotmc-spigot-api" }
 annotations = "org.jetbrains:annotations:24.0.1"
 
-spring-boot-starter-parent =  { module = "org.springframework.boot:spring-boot-starter-parent", version.ref = "spring-boot" }
-spring-boot-starter-web =  { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }
-spring-boot-starter-webflux =  { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
-spring-boot-autoconfigure =  { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
-spring-boot-starter-security =  { module = "org.springframework.boot:spring-boot-starter-security", version.ref = "spring-boot" }
-spring-boot-starter-validation =  { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "spring-boot" }
+spring-boot-starter-parent = { module = "org.springframework.boot:spring-boot-starter-parent", version.ref = "spring-boot" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }
+spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security", version.ref = "spring-boot" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "spring-boot" }
+
+netty-all = { module = "io.netty:netty-all", version.ref = "netty" }
+gson = { module = "com.google.code.gson:gson", version = "2.9.0" }
+hikaricp = { module = "com.zaxxer:HikariCP", version = "4.0.3" }
+mariadb-client = { module = "org.mariadb.jdbc:mariadb-java-client", version = "3.3.2" }
 
 log4j = "org.apache.logging.log4j:log4j-core:2.20.0"
 

@@ -12,7 +12,6 @@ export abstract class ProductType<T extends Product> implements OnInit {
   }
 
   change() {
-    console.log("Change called with data ", this.data, typeof this.data, this.data?.type);
     this.dataChange.emit(this.data);
   }
 }

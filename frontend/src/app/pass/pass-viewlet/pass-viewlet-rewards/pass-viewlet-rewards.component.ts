@@ -1,13 +1,17 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
 import {PassDependent, PassReward} from "../../pass-entities";
 import {MatIcon} from "@angular/material/icon";
 import {MatFabButton, MatIconButton} from "@angular/material/button";
-import {MatTableModule} from "@angular/material/table";
+import {MatTableDataSource, MatTableModule} from "@angular/material/table";
 import {FormsModule} from "@angular/forms";
 import {ProductComponent} from "../../../product/product.component";
-import {MatDialog} from "@angular/material/dialog";
 import {JsonPipe} from "@angular/common";
 import {ProductData} from "../../../product/product-entities";
+import {EditAndSaveComponent} from "../../../util/edit-and-save/edit-and-save.component";
+import {MatPaginator, MatPaginatorModule} from "@angular/material/paginator";
+import {
+  PassViewletRewardsLevelInputComponent
+} from "./pass-viewlet-rewards-level-input/pass-viewlet-rewards-level-input.component";
 
 @Component({
   selector: 'app-pass-viewlet-rewards',
@@ -19,46 +23,57 @@ import {ProductData} from "../../../product/product-entities";
     FormsModule,
     ProductComponent,
     MatIconButton,
-    JsonPipe
+    JsonPipe,
+    EditAndSaveComponent,
+    MatPaginatorModule,
+    PassViewletRewardsLevelInputComponent
   ],
   templateUrl: './pass-viewlet-rewards.component.html',
   styleUrl: './pass-viewlet-rewards.component.scss'
 })
-export class PassViewletRewardsComponent extends PassDependent implements OnInit {
+export class PassViewletRewardsComponent extends PassDependent implements OnInit, OnChanges, AfterViewInit {
   displayedColumns: string[] = ['id', 'level', 'product', 'actions'];
   rewards: PassReward[] = [];
-  dialog = inject(MatDialog);
+  dataSource = new MatTableDataSource<PassReward>(this.rewards);
   readOnly: boolean = false;
 
+  @ViewChild(MatPaginator) paginator: MatPaginator | undefined;
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator!;
+  }
+
   ngOnInit() {
-    this.rewards = this.pass!.rewards;
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (this.pass) {
+      this.rewards = this.pass.rewards;
+      this.dataSource.data = this.rewards;
+    }
   }
 
   addReward() {
     if (!this.rewards) {
       this.rewards = [];
+      this.dataSource.data = this.rewards;
     }
 
     this.rewards = [...this.rewards, {levels: []}]
-    this.pass!.rewards = this.rewards;
-  }
-
-  editReward(element: any) {
-
-  }
-
-  deleteReward(element: any) {
-
-  }
-
-  handleDataChange($event: ProductData, data?: PassReward) {
-    console.log($event, data);
-    if (data) {
-      data.product = $event;
+    if (this.pass) {
+      this.pass.rewards = this.rewards;
+      this.dataSource.data = this.rewards;
     }
   }
 
-  save() {
-    console.log("Should save?");
+  deleteReward(element: any) {
+    this.rewards = this.rewards.filter(value => value !== element);
+    this.dataSource.data = this.rewards;
+  }
+
+  handleDataChange($event: ProductData, data?: PassReward) {
+    if (data) {
+      data.product = $event;
+    }
   }
 }

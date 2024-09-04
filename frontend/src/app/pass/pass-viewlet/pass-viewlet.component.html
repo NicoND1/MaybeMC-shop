@@ -4,17 +4,22 @@
   </div>
 
   <div class="mbmc-shop-pass-viewlet-name-container">
-    <a>Name</a>
-
     <mat-form-field>
       <mat-label>Name</mat-label>
-      <input matInput [ngModel]="this.pass?.name">
+      <input matInput required [(ngModel)]="this.name">
     </mat-form-field>
-    <a>{{ this.pass?.name }}</a>
   </div>
 
   <div class="mbmc-shop-pass-viewlet-time-container">
-    <a>Time: {{ this.pass?.startTime | date }} - {{ this.pass?.endTime | date }}</a>
+    <mat-form-field>
+      <mat-label>Zeitraum</mat-label>
+      <mat-date-range-input required [rangePicker]="picker">
+        <input matStartDate placeholder="Start" [(ngModel)]="this.startDate">
+        <input matEndDate placeholder="Ende" [(ngModel)]="this.endDate">
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-date-range-picker #picker></mat-date-range-picker>
+    </mat-form-field>
   </div>
 
   <div class="mbmc-shop-pass-viewlet-levels-container">

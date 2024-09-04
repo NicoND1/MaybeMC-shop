@@ -1,9 +1,9 @@
-@if (this.isNew()) {
+@if (!this.isNew()) {
   <button mat-fab>
     <mat-icon>delete</mat-icon>
   </button>
 }
 
-<button mat-flat-button>
+<button mat-flat-button (click)="save()">
   Speichern
 </button>

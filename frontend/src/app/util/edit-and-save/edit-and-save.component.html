@@ -1,0 +1,20 @@
+<div class="container">
+  <mat-slide-toggle
+    *ngIf="!this.editMode"
+    [checked]="!this.editMode"
+    class="slider"
+    (change)="toggle()"
+  >
+    Slider
+  </mat-slide-toggle>
+
+  <button
+    *ngIf="this.editMode"
+    mat-raised-button
+    color="primary"
+    class="button"
+    (click)="toggle()"
+  >
+    Button
+  </button>
+</div>

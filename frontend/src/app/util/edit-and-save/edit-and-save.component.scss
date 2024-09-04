@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100px;
+  width: 300px;
+  margin: 20px;
+  position: relative;
+}
+
+.slider, .button {
+  width: 100%;
+  opacity: 1;
+  transition: all 0.7s ease-in-out;
+  transform: scale(1);
+}
+
+.slider.ng-leave-active,
+.button.ng-leave-active {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.slider.ng-enter-active,
+.button.ng-enter-active {
+  opacity: 1;
+  transform: scale(1);
+}

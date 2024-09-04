@@ -27,6 +27,6 @@ export abstract class PassDependent {
   @Input() pass: Pass | undefined;
 
   isNew(): boolean {
-    return this.pass?.id !== undefined;
+    return this.pass?.id === undefined;
   }
 }

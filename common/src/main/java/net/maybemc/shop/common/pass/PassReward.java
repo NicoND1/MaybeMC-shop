@@ -1,20 +1,24 @@
 package net.maybemc.shop.common.pass;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 import net.maybemc.shop.common.ProductData;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * @author Nico_ND1
  */
-public interface PassReward {
-    int getId();
-
-    @Nullable
-    ProductData getProduct();
-
-    @NotNull
-    List<Integer> getLevels();
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ToString
+@EqualsAndHashCode
+public final class PassReward {
+    private Integer id;
+    private ProductData product;
+    private List<Integer> levels;
 }

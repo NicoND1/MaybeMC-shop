@@ -1,12 +1,16 @@
-import {Component} from '@angular/core';
-import {PassDependent} from "../pass-entities";
+import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
 import {PassViewletActionsComponent} from "./pass-viewlet-actions/pass-viewlet-actions.component";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
-import {MatInput} from "@angular/material/input";
+import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form-field";
+import {MatInput, MatInputModule} from "@angular/material/input";
 import {FormsModule} from "@angular/forms";
 import {PassViewletLevelsComponent} from "./pass-viewlet-levels/pass-viewlet-levels.component";
 import {DatePipe} from "@angular/common";
 import {PassViewletRewardsComponent} from "./pass-viewlet-rewards/pass-viewlet-rewards.component";
+import {Pass} from "../pass-entities";
+import {ActivatedRoute, Params} from "@angular/router";
+import {PassService} from "../pass.service";
+import {MatDatepickerModule, MatDateRangeInput} from "@angular/material/datepicker";
+import {provideNativeDateAdapter} from "@angular/material/core";
 
 @Component({
   selector: 'app-pass-viewlet',
@@ -19,11 +23,69 @@ import {PassViewletRewardsComponent} from "./pass-viewlet-rewards/pass-viewlet-r
     PassViewletLevelsComponent,
     DatePipe,
     MatLabel,
-    PassViewletRewardsComponent
+    PassViewletRewardsComponent,
+    MatDateRangeInput,
+    MatFormFieldModule,
+    MatInputModule,
+    MatDatepickerModule
   ],
   templateUrl: './pass-viewlet.component.html',
   styleUrl: './pass-viewlet.component.scss'
 })
-export class PassViewletComponent extends PassDependent {
+export class PassViewletComponent implements OnInit {
+  @Input() pass?: Pass;
+  startDate_ = new Date();
+  endDate_ = new Date();
+
+  constructor(private route: ActivatedRoute, private service: PassService) {
+  }
+
+  ngOnInit() {
+    if (this.pass) {
+      this.startDate_ = this.pass.startTime;
+      this.endDate_ = this.pass.endTime;
+    }
+
+    this.route.params.forEach((params: Params) => {
+      if (params['id'] !== undefined) {
+        const id = params['id'];
+        this.service.find(id).pipe().subscribe(value => {
+          this.pass = value;
+        });
+      }
+    });
+  }
+
+  set name(value: string) {
+    if (this.pass) {
+      this.pass.name = value;
+    }
+  }
+
+  get name(): string {
+    return this.pass?.name ?? "";
+  }
+
+  set startDate(value: Date) {
+    this.startDate_ = value;
+    if (this.pass) {
+      this.pass.startTime = value;
+    }
+  }
+
+  get startDate() {
+    return this.startDate_;
+  }
+
+  set endDate(value: Date) {
+    this.endDate_ = value;
+    if (this.pass) {
+      this.pass.endTime = value;
+    }
+  }
+
+  get endDate() {
+    return this.endDate_;
+  }
 
 }

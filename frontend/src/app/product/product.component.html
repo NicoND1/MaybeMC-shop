@@ -11,7 +11,7 @@
   </mat-form-field>
 }
 
-@switch (this.data?.type) {
+@switch (this.type) {
   @case (ProductTypes.CURRENCY) {
     <app-product-type-currency [readOnly]="this.readOnly" [jsonRaw]="this.data?.jsonRaw"
                                (dataChange)="handleDataChange($event)"></app-product-type-currency>

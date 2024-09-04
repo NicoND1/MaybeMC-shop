@@ -12,6 +12,7 @@ group = 'net.maybemc.shop'
 version = parent.version
 
 repositories {
+    mavenLocal()
     mavenCentral()
 }
 
@@ -21,12 +22,18 @@ dependencies {
     implementation libs.net.maybemc.moogle.common
     implementation libs.net.maybemc.moogle.objects
 
+    implementation libs.net.maybemc.meybee.common
+    implementation libs.netty.all
+    implementation libs.gson
+    implementation libs.hikaricp
+    implementation libs.mariadb.client
+
     implementation platform(SpringBootPlugin.BOM_COORDINATES)
 
     implementation libs.spring.boot.starter.parent
     implementation libs.spring.boot.starter.web
     implementation libs.spring.boot.autoconfigure
-    implementation libs.spring.boot.starter.security
+    //implementation libs.spring.boot.starter.security
     implementation libs.spring.boot.starter.validation
 
     implementation libs.log4j

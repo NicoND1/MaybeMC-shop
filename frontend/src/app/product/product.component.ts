@@ -36,7 +36,6 @@ export class ProductComponent {
     this.type_ = value;
     if (this.data) {
       this.data.type = value;
-      console.log("Set type to ", value);
     }
   }
 
@@ -50,12 +49,10 @@ export class ProductComponent {
 
   handleDataChange(data?: Product) {
     if (data) {
-      console.log("Product data changed: ", data);
       this.data = {
         type: data.type!,
         jsonRaw: JSON.stringify(data)
       };
-      console.log("New data: ", this.data);
       this.dataChange.emit(this.data);
     }
   }
