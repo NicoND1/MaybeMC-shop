@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {PassViewletActionsComponent} from "./pass-viewlet-actions/pass-viewlet-actions.component";
 import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
@@ -10,7 +10,6 @@ import {Pass} from "../pass-entities";
 import {ActivatedRoute, Params} from "@angular/router";
 import {PassService} from "../pass.service";
 import {MatDatepickerModule, MatDateRangeInput} from "@angular/material/datepicker";
-import {provideNativeDateAdapter} from "@angular/material/core";
 
 @Component({
   selector: 'app-pass-viewlet',
@@ -41,19 +40,27 @@ export class PassViewletComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.pass) {
-      this.startDate_ = this.pass.startTime;
-      this.endDate_ = this.pass.endTime;
-    }
+    this.updateDates();
 
     this.route.params.forEach((params: Params) => {
       if (params['id'] !== undefined) {
         const id = params['id'];
         this.service.find(id).pipe().subscribe(value => {
+          value.startTime = new Date(value.startTime);
+          value.endTime = new Date(value.endTime);
+
           this.pass = value;
+          this.updateDates();
         });
       }
     });
+  }
+
+  private updateDates() {
+    if (this.pass) {
+      this.startDate = this.pass.startTime;
+      this.endDate = this.pass.endTime;
+    }
   }
 
   set name(value: string) {

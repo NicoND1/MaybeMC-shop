@@ -7,22 +7,20 @@
   <ng-container matColumnDef="level">
     <th mat-header-cell *matHeaderCellDef> Level</th>
     <td mat-cell *matCellDef="let element">
-      @if (element.id) {
-        {{ element.level }}
-      } @else {
-        <input [(ngModel)]="element.level">
-      }
+      <mat-form-field>
+        <mat-label>Level</mat-label>
+        <input matInput [(ngModel)]="element.level">
+      </mat-form-field>
     </td>
   </ng-container>
 
   <ng-container matColumnDef="experience">
     <th mat-header-cell *matHeaderCellDef> Erfahrung</th>
     <td mat-cell *matCellDef="let element">
-      @if (element.id) {
-        {{ element.experience }}
-      } @else {
-        <input [(ngModel)]="element.experience">
-      }
+      <mat-form-field>
+        <mat-label>Erfahrung</mat-label>
+        <input matInput [(ngModel)]="element.experience">
+      </mat-form-field>
     </td>
   </ng-container>
 

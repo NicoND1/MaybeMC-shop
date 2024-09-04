@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {Product, ProductData, ProductTypes} from "./product-entities";
 import {ProductTypeCurrencyComponent} from "./product-types/product-type-currency/product-type-currency.component";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
@@ -24,13 +24,19 @@ import {MatOption, MatSelect} from "@angular/material/select";
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss'
 })
-export class ProductComponent {
+export class ProductComponent implements OnInit {
   protected readonly ProductTypes = ProductTypes;
 
   private type_: string = this.types()[0];
   @Input() data?: ProductData;
   @Input() readOnly: boolean = false;
   @Output() dataChange = new EventEmitter<ProductData>();
+
+  ngOnInit() {
+    if (this.data) {
+      this.type_ = this.data.type;
+    }
+  }
 
   set type(value: string) {
     this.type_ = value;

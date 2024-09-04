@@ -2,7 +2,7 @@ import {ProductData} from "../product/product-entities";
 import {Directive, Input} from "@angular/core";
 
 export interface Pass {
-  id?: number;
+  id: number;
   name: string;
   startTime: Date;
   endTime: Date;
@@ -25,8 +25,4 @@ export interface PassReward {
 @Directive()
 export abstract class PassDependent {
   @Input() pass: Pass | undefined;
-
-  isNew(): boolean {
-    return this.pass?.id === undefined;
-  }
 }

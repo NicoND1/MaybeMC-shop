@@ -13,6 +13,9 @@ import {JsonPipe} from "@angular/common";
 import {MatFabButton, MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {FormsModule} from "@angular/forms";
+import {PassService} from "../../pass.service";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
 
 @Component({
   selector: 'app-pass-viewlet-levels',
@@ -29,7 +32,10 @@ import {FormsModule} from "@angular/forms";
     MatFabButton,
     MatIcon,
     FormsModule,
-    MatIconButton
+    MatIconButton,
+    MatFormField,
+    MatInput,
+    MatLabel
   ],
   templateUrl: './pass-viewlet-levels.component.html',
   styleUrl: './pass-viewlet-levels.component.scss'
@@ -37,6 +43,10 @@ import {FormsModule} from "@angular/forms";
 export class PassViewletLevelsComponent extends PassDependent implements OnInit, OnChanges {
   displayedColumns: string[] = ['id', 'level', 'experience', 'actions'];
   levels: PassLevel[] = [];
+
+  constructor(private service: PassService) {
+    super();
+  }
 
   ngOnInit() {
   }
@@ -53,9 +63,14 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit,
     }
 
     let freeLevel = this.nextFreeLevel();
-    this.levels = [...this.levels, {id: undefined, level: freeLevel[0], experience: freeLevel[1]}];
+    let newLevel = {id: undefined, level: freeLevel[0], experience: freeLevel[1]} as PassLevel;
+    this.levels = [...this.levels, newLevel];
     if (this.pass) {
       this.pass.levels = this.levels;
+
+      this.service.createLevel(this.pass.id, newLevel.level, newLevel.experience).pipe().subscribe(value => {
+        newLevel.id = value;
+      });
     }
   }
 
@@ -73,5 +88,9 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit,
 
   deleteLevel(element: PassLevel) {
     this.levels = this.levels.filter(value => value !== element);
+
+    if (this.pass && element.id) {
+      this.service.deleteLevel(this.pass.id, element.id).pipe().subscribe();
+    }
   }
 }

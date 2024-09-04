@@ -69,4 +69,20 @@ export class PassService {
   update(pass: Pass): Observable<undefined> {
     return this.http.post<undefined>(`${this.url}/api/v1/pass/update`, pass);
   }
+
+  createLevel(passId: number, level: number, experience: number): Observable<number> {
+    return this.http.post<number>(`${this.url}/api/v1/pass/find/${passId}/level/create`, {level, experience});
+  }
+
+  deleteLevel(passId: number, levelId: number) {
+    return this.http.delete<undefined>(`${this.url}/api/v1/pass/find/${passId}/level/delete/${levelId}`);
+  }
+
+  createReward(passId: number): Observable<number> {
+    return this.http.post<number>(`${this.url}/api/v1/pass/find/${passId}/reward/create`, {});
+  }
+
+  deleteReward(passId: number, rewardId: number) {
+    return this.http.delete<undefined>(`${this.url}/api/v1/pass/find/${passId}/reward/delete/${rewardId}`);
+  }
 }
