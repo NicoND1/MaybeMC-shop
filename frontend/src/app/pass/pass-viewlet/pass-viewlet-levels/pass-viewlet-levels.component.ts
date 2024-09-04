@@ -1,10 +1,11 @@
-import {Component, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {Component, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
 import {
   MatCell,
   MatCellDef,
   MatColumnDef,
   MatHeaderCell,
   MatHeaderCellDef,
+  MatTableDataSource,
   MatTableModule
 } from "@angular/material/table";
 import {PassDependent, PassLevel} from "../../pass-entities";
@@ -43,9 +44,16 @@ import {MatInput} from "@angular/material/input";
 export class PassViewletLevelsComponent extends PassDependent implements OnInit, OnChanges {
   displayedColumns: string[] = ['id', 'level', 'experience', 'actions'];
   levels: PassLevel[] = [];
+  dataSource = new MatTableDataSource<PassLevel>(this.levels);
+
+  @ViewChild(MatPaginator) paginator: MatPaginator | undefined;
 
   constructor(private service: PassService) {
     super();
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator!;
   }
 
   ngOnInit() {
@@ -54,17 +62,20 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit,
   ngOnChanges(changes: SimpleChanges) {
     if (this.pass) {
       this.levels = this.pass.levels;
+      this.dataSource.data = this.levels;
     }
   }
 
   addLevel() {
     if (!this.levels) {
       this.levels = [];
+      this.dataSource.data = this.levels;
     }
 
     let freeLevel = this.nextFreeLevel();
     let newLevel = {id: undefined, level: freeLevel[0], experience: freeLevel[1]} as PassLevel;
     this.levels = [...this.levels, newLevel];
+    this.dataSource.data = this.levels;
     if (this.pass) {
       this.pass.levels = this.levels;
 
@@ -88,6 +99,7 @@ export class PassViewletLevelsComponent extends PassDependent implements OnInit,
 
   deleteLevel(element: PassLevel) {
     this.levels = this.levels.filter(value => value !== element);
+    this.dataSource.data = this.levels;
 
     if (this.pass && element.id) {
       this.service.deleteLevel(this.pass.id, element.id).pipe().subscribe();

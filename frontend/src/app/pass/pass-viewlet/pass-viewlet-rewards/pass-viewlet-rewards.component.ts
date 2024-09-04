@@ -62,10 +62,10 @@ export class PassViewletRewardsComponent extends PassDependent implements OnChan
     }
 
     let newReward = {levels: []} as PassReward;
-    this.rewards = [...this.rewards, newReward]
+    this.rewards = [...this.rewards, newReward];
+    this.dataSource.data = this.rewards;
     if (this.pass) {
       this.pass.rewards = this.rewards;
-      this.dataSource.data = this.rewards;
 
       this.service.createReward(this.pass.id).pipe().subscribe(value => {
         newReward.id = value;
