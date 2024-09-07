@@ -23,6 +23,9 @@ import net.maybemc.shop.lottery.config.LotteryCommand;
 import net.maybemc.shop.lottery.config.LotteryConfig;
 import net.maybemc.shop.lottery.gui.OpenLotteryCommand;
 import net.maybemc.shop.lottery.spawnchest.LotterySpawnChest;
+import net.maybemc.shop.pass.PassCommand;
+import net.maybemc.shop.pass.PassRepository;
+import net.maybemc.shop.pass.PassRepositoryRest;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -68,6 +71,9 @@ public class ShopPlugin extends JavaPlugin {
             if (shopConfig.isEnableHeadhunt()) {
                 enableHeadhunt();
             }
+
+            Meybee.getInstance().registerProvider(PassRepository.class, new PassRepositoryRest());
+            getCommand("pass").setExecutor(new PassCommand(languagePack));
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +29,22 @@ public final class Pass {
     private List<PassReward> rewards;
 
     public @NotNull PassLevel getLevel(int level) {
-        return this.levels.stream().filter(passLevel -> passLevel.getLevel() == level).findFirst().orElseThrow(() -> new IllegalArgumentException("Level not found: " + level));
+        return findLevel(level).orElseThrow(() -> new IllegalArgumentException("Level not found: " + level));
+    }
+
+    public @NotNull Optional<PassLevel> findLevel(int level) {
+        return this.levels.stream().filter(passLevel -> passLevel.getLevel() == level).findFirst();
+    }
+
+    public @NotNull PassLevel getLevel(double experience) {
+        return this.levels.stream()
+            .filter(passLevel -> passLevel.getExperience() <= experience)
+            .max(Comparator.comparingInt(PassLevel::getLevel))
+            .orElseGet(() -> this.levels.stream().max(Comparator.comparingInt(PassLevel::getLevel)).orElseThrow());
+    }
+
+    public @NotNull PassLevel getLevel(@NotNull PassProgress progress) {
+        return getLevel(progress.getExperience());
     }
 
     public @NotNull PassLevel getLevelById(int id) {
@@ -41,5 +57,9 @@ public final class Pass {
 
     public @NotNull Optional<PassReward> findRewardById(int id) {
         return this.rewards.stream().filter(reward -> reward.getId() == id).findFirst();
+    }
+
+    public @NotNull Optional<PassReward> findRewardByLevel(int level) {
+        return this.rewards.stream().filter(reward -> reward.getLevels().contains(level)).findFirst();
     }
 }

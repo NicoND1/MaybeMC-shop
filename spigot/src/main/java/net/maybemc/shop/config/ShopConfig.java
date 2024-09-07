@@ -28,6 +28,7 @@ public class ShopConfig implements GsonCreator {
     private boolean enableLottery = false;
     private boolean enableGreetings = false;
     private boolean enableHeadhunt = false;
+    private String passApiEndpoint;
 
     @Override
     public @NotNull Gson createGson(@NotNull GsonProvider gsonProvider) {

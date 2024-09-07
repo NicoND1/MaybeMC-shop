@@ -23,13 +23,9 @@ export class PassViewletActionsComponent extends PassDependent {
   }
 
   save() {
-    console.log("!!");
     if (this.pass) {
       this.service.update(this.pass).pipe().subscribe(value => {
-        console.log("Finish update: ", value);
       });
-    } else {
-      console.log("????");
     }
   }
 }

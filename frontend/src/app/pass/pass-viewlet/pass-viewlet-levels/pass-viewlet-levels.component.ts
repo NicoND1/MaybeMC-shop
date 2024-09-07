@@ -1,4 +1,4 @@
-import {Component, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
 import {
   MatCell,
   MatCellDef,
@@ -17,6 +17,7 @@ import {FormsModule} from "@angular/forms";
 import {PassService} from "../../pass.service";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
+import {MatSlideToggle} from "@angular/material/slide-toggle";
 
 @Component({
   selector: 'app-pass-viewlet-levels',
@@ -36,15 +37,17 @@ import {MatInput} from "@angular/material/input";
     MatIconButton,
     MatFormField,
     MatInput,
-    MatLabel
+    MatLabel,
+    MatSlideToggle
   ],
   templateUrl: './pass-viewlet-levels.component.html',
   styleUrl: './pass-viewlet-levels.component.scss'
 })
-export class PassViewletLevelsComponent extends PassDependent implements OnInit, OnChanges {
+export class PassViewletLevelsComponent extends PassDependent implements OnInit, OnChanges, AfterViewInit {
   displayedColumns: string[] = ['id', 'level', 'experience', 'actions'];
   levels: PassLevel[] = [];
   dataSource = new MatTableDataSource<PassLevel>(this.levels);
+  @Input() readOnly: boolean = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator | undefined;
 

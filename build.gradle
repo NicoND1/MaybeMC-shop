@@ -35,6 +35,10 @@ allprojects {
 
         maven {
             url = uri('https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-releases')
+            credentials {
+                username = project.findProperty("maybemc-maven-snapshots-username") ?: ""
+                password = project.findProperty("maybemc-maven-snapshots-password") ?: ""
+            }
         }
 
         maven {

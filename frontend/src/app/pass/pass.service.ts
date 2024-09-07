@@ -3,6 +3,7 @@ import {HttpClient} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {Observable, of} from "rxjs";
 import {Pass} from "./pass-entities";
+import {PassImportContext} from "./pass-import-viewlet/pass-import-viewlet-dialog/pass-import-entities";
 
 @Injectable({
   providedIn: 'root'
@@ -84,5 +85,9 @@ export class PassService {
 
   deleteReward(passId: number, rewardId: number) {
     return this.http.delete<undefined>(`${this.url}/api/v1/pass/find/${passId}/reward/delete/${rewardId}`);
+  }
+
+  import(passId: number, context: PassImportContext) {
+    return this.http.post<Pass>(`${this.url}/api/v1/pass/find/${passId}/import`, context);
   }
 }

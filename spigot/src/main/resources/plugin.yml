@@ -16,3 +16,4 @@ commands:
         permission: lobby.command.lottery
     openlottery:
     headhunt:
+    pass:

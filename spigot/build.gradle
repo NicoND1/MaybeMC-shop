@@ -4,6 +4,8 @@ plugins {
 }
 
 dependencies {
+    implementation project(":common")
+
     api libs.net.wesjd.anvilgui
     compileOnly libs.org.spigotmc.spigot.api
     compileOnly libs.org.spigotmc.spigot
@@ -17,6 +19,8 @@ dependencies {
     compileOnly libs.net.maybemc.cosmetics.spigot
     compileOnly libs.net.maybemc.player.synchronization.spigot
     compileOnly libs.net.maybemc.moogle.spigot
+
+    implementation 'org.springframework:spring-web:6.0.0'
 }
 
 publishing {
@@ -25,4 +29,14 @@ publishing {
             from components.java
         }
     }
+}
+
+jar {
+    dependsOn(":common:build")
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
 }

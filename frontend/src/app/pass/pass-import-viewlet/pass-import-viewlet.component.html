@@ -1,0 +1,14 @@
+<mat-form-field>
+  <mat-label>Pässe</mat-label>
+  <mat-select [(value)]="selected">
+    @for (pass of this.allPasses; track pass) {
+      <mat-option [value]="pass">{{ pass.name }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if (this.selected_) {
+  <app-pass-viewlet-levels [pass]="selected_" [readOnly]="true"></app-pass-viewlet-levels>
+
+  <app-pass-viewlet-rewards [pass]="selected_" [readOnly]="true"></app-pass-viewlet-rewards>
+}

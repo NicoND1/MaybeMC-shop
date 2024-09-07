@@ -61,7 +61,6 @@ public class HeadhuntService {
 
     public void update() {
         globalConfig.getActiveHeadhunt().ifPresentOrElse(headhunt -> {
-            System.out.println("This headhunt " + headhunt + " and active " + activeHeadhunt);
             if (headhunt != this.activeHeadhunt) {
                 if (this.activeHeadhunt != null) {
                     stopHeadhunt(this.activeHeadhunt);

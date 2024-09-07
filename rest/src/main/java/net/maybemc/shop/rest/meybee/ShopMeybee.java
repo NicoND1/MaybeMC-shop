@@ -13,6 +13,7 @@ import net.maybemc.moogle.MoogleInstanceMeybee;
 import net.maybemc.moogle.collector.ScheduledMoogleCollector;
 import net.maybemc.moogle.objects.service.ServiceUsageSnapshotDatabaseService;
 import net.maybemc.moogle.objects.service.ServiceUsageSnapshotGenerator;
+import net.maybemc.shop.common.ShopPacketRegister;
 import net.maybemc.shop.rest.ShopConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
@@ -58,15 +59,12 @@ public class ShopMeybee extends CommonMeybee {
     @Bean
     public PacketClient packetClient() {
         PacketRegistry packetRegistry = new PacketRegistry();
-        registerPackets(packetRegistry);
+        ShopPacketRegister.registerPackets(packetRegistry);
         PacketClient packetClient = new PacketClient("shop", "localhost", PacketRegistry.DEFAULT_PORT, packetRegistry);
         packetClient.start();
 
         Meybee.getInstance().registerProvider(packetClient);
         return packetClient;
-    }
-
-    private void registerPackets(PacketRegistry registry) {
     }
 
     @Bean

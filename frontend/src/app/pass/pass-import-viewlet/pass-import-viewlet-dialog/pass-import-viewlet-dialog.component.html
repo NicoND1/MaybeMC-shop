@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>Pass importieren</h2>
+
+<mat-dialog-content>
+  <app-pass-import-viewlet (onSelect)="onSelect($event)" [context]="this.context" [pass]="this.data.pass"></app-pass-import-viewlet>
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <button mat-button mat-dialog-close [disabled]="this.importing">Abbrechen</button>
+  <button mat-button (click)="import()" [disabled]="!this.context.targetPassId">Importieren</button>
+</mat-dialog-actions>

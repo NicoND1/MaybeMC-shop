@@ -73,6 +73,11 @@ public class GsonShopConfig extends MeybeeGson<ShopConfig> {
             enableHeadhunt = jsonObject.get("enableHeadhunt").getAsBoolean();
         }
 
-        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings, enableHeadhunt);
+        String passApiEndpint = "http://localhost:8084";
+        if (jsonObject.has("passApiEndpoint")) {
+            passApiEndpint = jsonObject.get("passApiEndpoint").getAsString();
+        }
+
+        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings, enableHeadhunt, passApiEndpint);
     }
 }

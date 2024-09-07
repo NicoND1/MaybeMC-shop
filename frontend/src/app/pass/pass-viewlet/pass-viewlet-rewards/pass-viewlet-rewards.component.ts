@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnChanges, SimpleChanges, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, OnChanges, SimpleChanges, ViewChild} from '@angular/core';
 import {PassDependent, PassReward} from "../../pass-entities";
 import {MatIcon} from "@angular/material/icon";
 import {MatFabButton, MatIconButton} from "@angular/material/button";
@@ -13,6 +13,7 @@ import {
   PassViewletRewardsLevelInputComponent
 } from "./pass-viewlet-rewards-level-input/pass-viewlet-rewards-level-input.component";
 import {PassService} from "../../pass.service";
+import {MatLabel} from "@angular/material/form-field";
 
 @Component({
   selector: 'app-pass-viewlet-rewards',
@@ -27,7 +28,8 @@ import {PassService} from "../../pass.service";
     JsonPipe,
     EditAndSaveComponent,
     MatPaginatorModule,
-    PassViewletRewardsLevelInputComponent
+    PassViewletRewardsLevelInputComponent,
+    MatLabel
   ],
   templateUrl: './pass-viewlet-rewards.component.html',
   styleUrl: './pass-viewlet-rewards.component.scss'
@@ -36,7 +38,7 @@ export class PassViewletRewardsComponent extends PassDependent implements OnChan
   displayedColumns: string[] = ['id', 'level', 'product', 'actions'];
   rewards: PassReward[] = [];
   dataSource = new MatTableDataSource<PassReward>(this.rewards);
-  readOnly: boolean = false;
+  @Input() readOnly: boolean = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator | undefined;
 

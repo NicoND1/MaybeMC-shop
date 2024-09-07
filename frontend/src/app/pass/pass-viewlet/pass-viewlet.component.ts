@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, inject, Input, OnInit} from '@angular/core';
 import {PassViewletActionsComponent} from "./pass-viewlet-actions/pass-viewlet-actions.component";
 import {MatFormField, MatFormFieldModule, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
@@ -10,6 +10,11 @@ import {Pass} from "../pass-entities";
 import {ActivatedRoute, Params} from "@angular/router";
 import {PassService} from "../pass.service";
 import {MatDatepickerModule, MatDateRangeInput} from "@angular/material/datepicker";
+import {MatDialog, MatDialogModule} from "@angular/material/dialog";
+import {
+  PassImportViewletDialogComponent
+} from "../pass-import-viewlet/pass-import-viewlet-dialog/pass-import-viewlet-dialog.component";
+import {MatButton} from "@angular/material/button";
 
 @Component({
   selector: 'app-pass-viewlet',
@@ -26,7 +31,9 @@ import {MatDatepickerModule, MatDateRangeInput} from "@angular/material/datepick
     MatDateRangeInput,
     MatFormFieldModule,
     MatInputModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatDialogModule,
+    MatButton
   ],
   templateUrl: './pass-viewlet.component.html',
   styleUrl: './pass-viewlet.component.scss'
@@ -35,6 +42,7 @@ export class PassViewletComponent implements OnInit {
   @Input() pass?: Pass;
   startDate_ = new Date();
   endDate_ = new Date();
+  dialog = inject(MatDialog);
 
   constructor(private route: ActivatedRoute, private service: PassService) {
   }
@@ -95,4 +103,19 @@ export class PassViewletComponent implements OnInit {
     return this.endDate_;
   }
 
+  openImport() {
+    if (!this.pass) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open(PassImportViewletDialogComponent, {
+      data: {pass: this.pass}
+    });
+
+    dialogRef.afterClosed().subscribe(value => {
+      if (value) {
+        this.pass = value;
+      }
+    });
+  }
 }

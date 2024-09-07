@@ -7,29 +7,39 @@
   <ng-container matColumnDef="level">
     <th mat-header-cell *matHeaderCellDef> Level</th>
     <td mat-cell *matCellDef="let element">
-      <mat-form-field>
-        <mat-label>Level</mat-label>
-        <input matInput [(ngModel)]="element.level">
-      </mat-form-field>
+      @if (this.readOnly) {
+        <mat-label>{{ element.level }}</mat-label>
+      } @else {
+        <mat-form-field>
+          <mat-label>Level</mat-label>
+          <input matInput [(ngModel)]="element.level">
+        </mat-form-field>
+      }
     </td>
   </ng-container>
 
   <ng-container matColumnDef="experience">
     <th mat-header-cell *matHeaderCellDef> Erfahrung</th>
     <td mat-cell *matCellDef="let element">
-      <mat-form-field>
-        <mat-label>Erfahrung</mat-label>
-        <input matInput [(ngModel)]="element.experience">
-      </mat-form-field>
+      @if (this.readOnly) {
+        <mat-label>{{ element.experience }}</mat-label>
+      } @else {
+        <mat-form-field>
+          <mat-label>Erfahrung</mat-label>
+          <input matInput [(ngModel)]="element.experience">
+        </mat-form-field>
+      }
     </td>
   </ng-container>
 
   <ng-container matColumnDef="actions">
     <th mat-header-cell *matHeaderCellDef> Aktionen</th>
     <td mat-cell *matCellDef="let element">
-      <button mat-icon-button (click)="deleteLevel(element)">
-        <mat-icon>delete</mat-icon>
-      </button>
+      @if (!this.readOnly) {
+        <button mat-icon-button (click)="deleteLevel(element)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      }
     </td>
   </ng-container>
 
@@ -41,6 +51,8 @@
                showFirstLastButtons>
 </mat-paginator>
 
-<button mat-fab (click)="addLevel()">
-  <mat-icon>add</mat-icon>
-</button>
+@if (!this.readOnly) {
+  <button mat-fab (click)="addLevel()">
+    <mat-icon>add</mat-icon>
+  </button>
+}
