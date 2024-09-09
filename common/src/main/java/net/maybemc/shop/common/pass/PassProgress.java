@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import net.maybemc.meybee.api.json.ConfigIgnored;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Date;
@@ -24,46 +23,46 @@ import java.util.concurrent.locks.ReentrantLock;
 @ToString
 @EqualsAndHashCode
 public final class PassProgress {
+    private static final Lock LOCK = new ReentrantLock();
+
     private UUID player;
     private int passId;
     private double experience;
     private Date startTime;
     private Set<Integer> collectedRewards;
 
-    @ConfigIgnored
-    private final Lock localEditLock = new ReentrantLock();
     private double localExperience;
 
     public double getExperience() {
         try {
-            this.localEditLock.lock();
+            LOCK.lock();
 
             return this.experience + this.localExperience;
         } finally {
-            this.localEditLock.unlock();
+            LOCK.unlock();
         }
     }
 
     public void addExperience(double amount) {
         try {
-            this.localEditLock.lock();
+            LOCK.lock();
 
             this.localExperience += amount;
         } finally {
-            this.localEditLock.unlock();
+            LOCK.unlock();
         }
     }
 
     public double flush() {
         try {
-            this.localEditLock.lock();
+            LOCK.lock();
 
             double localExperience = this.localExperience;
             this.experience += localExperience;
             this.localExperience = 0;
             return localExperience;
         } finally {
-            this.localEditLock.unlock();
+            LOCK.unlock();
         }
     }
 
@@ -71,11 +70,11 @@ public final class PassProgress {
         Preconditions.checkNotNull(reward.getId(), "Reward ID cannot be null");
 
         try {
-            this.localEditLock.lock();
+            LOCK.lock();
 
             return this.collectedRewards.contains(reward.getId());
         } finally {
-            this.localEditLock.unlock();
+            LOCK.unlock();
         }
     }
 
@@ -83,11 +82,11 @@ public final class PassProgress {
         Preconditions.checkNotNull(reward.getId(), "Reward ID cannot be null");
 
         try {
-            this.localEditLock.lock();
+            LOCK.lock();
 
             this.collectedRewards.add(reward.getId());
         } finally {
-            this.localEditLock.unlock();
+            LOCK.unlock();
         }
     }
 }

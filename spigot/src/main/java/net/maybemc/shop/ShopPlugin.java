@@ -5,6 +5,8 @@ import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.i18n.LanguageRepository;
 import net.maybemc.meybee.api.json.GsonProvider;
+import net.maybemc.meybee.api.protocol.PacketRegistry;
+import net.maybemc.meybee.api.protocol.client.PacketClient;
 import net.maybemc.shop.catalog.ShopCatalog;
 import net.maybemc.shop.catalog.ShopCatalogCommand;
 import net.maybemc.shop.catalog.ShopCatalogNPC;
@@ -72,11 +74,14 @@ public class ShopPlugin extends JavaPlugin {
                 enableHeadhunt();
             }
 
-            Meybee.getInstance().registerProvider(PassRepository.class, new PassRepositoryRest());
+            Meybee.getInstance().registerProvider(PassRepository.class, new PassRepositoryRest(languagePack));
             getCommand("pass").setExecutor(new PassCommand(languagePack));
         } catch (IOException | InstantiationException | IllegalAccessException exception) {
             throw new RuntimeException(exception);
         }
+
+        PacketClient packetClient = Meybee.getInstance().getProvider(PacketClient.class, PacketRegistry.DEFAULT_NAME);
+        packetClient.addGroup("shop");
 
         getServer().getScheduler().runTaskTimer(this, new CatalogCategoryGuiUpdateTask(), 3 * 20, 3 * 20);
     }

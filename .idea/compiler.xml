@@ -15,6 +15,8 @@
         <module name="shop.common.main" />
         <module name="shop.spigot.test" />
         <module name="shop.common.test" />
+        <module name="shop.cloudnet.test" />
+        <module name="shop.cloudnet.main" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="21" />

@@ -1,0 +1,16 @@
+{
+	"group": "net.maybemc",
+	"name": "shop",
+	"version": "1.0.0",
+	"author": "Nico_ND1",
+	"main": "net.maybemc.shop.cloudnet.ShopModule",
+	"dataFolder": "modules/shop",
+	"dependencies": [
+		{
+			"group": "net.maybemc",
+			"name": "meybee",
+			"version": "1.0.0"
+		}
+	],
+	"repos": []
+}

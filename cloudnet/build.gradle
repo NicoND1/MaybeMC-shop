@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+dependencies {
+    implementation project(":common")
+
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.bridge
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.driver
+    compileOnly libs.de.dytanic.cloudnet.cloudnet
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+jar {
+    dependsOn(":common:build")
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+}

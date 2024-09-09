@@ -16,11 +16,11 @@ import java.util.logging.Level;
 /**
  * @author Nico_ND1
  */
-public class PassCurrencyUpdateDelegator implements CurrencyPublishDelegator {
+public class PassCurrencyPublishDelegator implements CurrencyPublishDelegator {
     private final String currencyKey;
     private final PassRepository repository;
 
-    public PassCurrencyUpdateDelegator(@NotNull String currencyKey, @NotNull PassRepository repository) {
+    public PassCurrencyPublishDelegator(@NotNull String currencyKey, @NotNull PassRepository repository) {
         this.currencyKey = currencyKey;
         this.repository = repository;
     }
@@ -31,7 +31,6 @@ public class PassCurrencyUpdateDelegator implements CurrencyPublishDelegator {
 
         Futures.addCallback(userScope.loadValue().thenCompose(passProgress -> {
             passProgress.addExperience(valueDiff);
-
             return userScope.publish(PublisherType.DATABASE);
         }), new FutureCallback<>() {
             @Override

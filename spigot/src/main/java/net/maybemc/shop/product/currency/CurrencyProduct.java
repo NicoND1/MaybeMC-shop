@@ -32,6 +32,10 @@ public class CurrencyProduct extends Product {
     public CurrencyProduct(JsonObject configuration, JsonDeserializationContext deserializationContext) {
         super(configuration, deserializationContext);
         JsonObject object = configuration.getAsJsonObject("currency");
+        if (object == null) {
+            object = configuration;
+        }
+
         this.key = object.get("key").getAsString();
         if (object.has("amount")) {
             this.amount = object.get("amount").getAsInt();

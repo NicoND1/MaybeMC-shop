@@ -6,4 +6,5 @@ rootProject.name = 'shop'
 include 'spigot'
 include 'rest'
 include 'common'
+include 'cloudnet'
 

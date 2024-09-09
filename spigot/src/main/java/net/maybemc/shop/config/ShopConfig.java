@@ -9,6 +9,7 @@ import net.maybemc.meybee.api.json.GsonCreator;
 import net.maybemc.meybee.api.json.GsonProvider;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.icon.registry.IconRegistry;
+import net.maybemc.shop.pass.PassNPCConfig;
 import net.maybemc.shop.product.factory.ProductFactory;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,6 +30,7 @@ public class ShopConfig implements GsonCreator {
     private boolean enableGreetings = false;
     private boolean enableHeadhunt = false;
     private String passApiEndpoint;
+    private PassNPCConfig passNPC;
 
     @Override
     public @NotNull Gson createGson(@NotNull GsonProvider gsonProvider) {

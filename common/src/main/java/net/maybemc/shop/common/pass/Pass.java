@@ -40,7 +40,7 @@ public final class Pass {
         return this.levels.stream()
             .filter(passLevel -> passLevel.getExperience() <= experience)
             .max(Comparator.comparingInt(PassLevel::getLevel))
-            .orElseGet(() -> this.levels.stream().max(Comparator.comparingInt(PassLevel::getLevel)).orElseThrow());
+            .orElseGet(() -> this.levels.stream().min(Comparator.comparingInt(PassLevel::getLevel)).orElseThrow());
     }
 
     public @NotNull PassLevel getLevel(@NotNull PassProgress progress) {

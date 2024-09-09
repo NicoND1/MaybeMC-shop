@@ -2,11 +2,15 @@ package net.maybemc.shop.pass;
 
 import me.lucko.helper.scheduler.HelperExecutors;
 import net.maybemc.meybee.api.Meybee;
+import net.maybemc.meybee.api.future.FutureCallback;
+import net.maybemc.meybee.api.future.Futures;
+import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.json.GsonProvider;
 import net.maybemc.meybee.api.protocol.PacketRegistry;
 import net.maybemc.meybee.api.protocol.client.PacketClient;
 import net.maybemc.meybee.api.protocol.server.PacketServerConnection;
 import net.maybemc.meybee.api.user.scope.UserScopeKey;
+import net.maybemc.meybee.api.user.scope.currency.CurrencyPublishDelegator;
 import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.common.ShopPacketRegister;
 import net.maybemc.shop.common.pass.Pass;
@@ -30,6 +34,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 /**
  * @author Nico_ND1
@@ -41,7 +46,7 @@ public final class PassRepositoryRest implements PassRepository {
 
     private final UserScopeKey<PassProgress> progressScopeKey;
 
-    public PassRepositoryRest() {
+    public PassRepositoryRest(LanguagePack languagePack) {
         this.config = Meybee.getInstance().getProvider(ShopConfig.class);
 
         this.restTemplate = new RestTemplate();
@@ -64,7 +69,13 @@ public final class PassRepositoryRest implements PassRepository {
 
         Bukkit.getPluginManager().registerEvents(new PassListener(this), JavaPlugin.getPlugin(ShopPlugin.class));
 
-        Meybee.getInstance().registerProvider(new PassCurrencyUpdateDelegator("shop-pass-experience", this));
+        Meybee.getInstance().registerProvider(CurrencyPublishDelegator.class, new PassCurrencyPublishDelegator("shop-pass-experience", this));
+
+        PassNPCConfig passNPCConfig = this.config.getPassNPC();
+        if (passNPCConfig != null) {
+            PassNPC passNPC = new PassNPC(languagePack, passNPCConfig.getSkin(), passNPCConfig.getWarp());
+            passNPC.spawn();
+        }
     }
 
     private void handlePassExpire(PacketServerConnection connection, PassExpirePacket packet) {
@@ -95,31 +106,46 @@ public final class PassRepositoryRest implements PassRepository {
     private void loadCurrentPass() {
         ShopPlugin.LOGGER.info("Loading current pass...");
 
-        String url = this.config.getPassApiEndpoint() + "/api/v1/pass/current";
-        ResponseEntity<Pass> passResponse = this.restTemplate.getForEntity(url, Pass.class);
-        if (passResponse.getStatusCode() != HttpStatus.OK) {
-            ShopPlugin.LOGGER.warning("No current pass found, because server returned status code: " + passResponse.getStatusCode());
-            return;
-        }
+        Futures.addCallback(CompletableFuture.supplyAsync(() -> {
+            String url = this.config.getPassApiEndpoint() + "/api/v1/pass/current";
+            ResponseEntity<Pass> passResponse = this.restTemplate.getForEntity(url, Pass.class);
+            if (passResponse.getStatusCode() != HttpStatus.OK) {
+                ShopPlugin.LOGGER.warning("No current pass found, because server returned status code: " + passResponse.getStatusCode());
+                return null;
+            }
 
-        Pass pass = passResponse.getBody();
-        if (pass == null) {
-            ShopPlugin.LOGGER.warning("No current pass found.");
-            return;
-        }
+            Pass pass = passResponse.getBody();
+            if (pass == null) {
+                return null;
+            }
 
-        if (this.currentPass != null && Objects.equals(this.currentPass.getId(), pass.getId())) {
-            return;
-        }
+            if (this.currentPass != null && Objects.equals(this.currentPass.getId(), pass.getId())) {
+                return null;
+            }
 
-        expireCurrentPass();
+            expireCurrentPass();
 
-        this.currentPass = pass;
-        ShopPlugin.LOGGER.info("Current pass loaded: " + pass.getId());
+            this.currentPass = pass;
+            ShopPlugin.LOGGER.info("Current pass loaded: " + pass.getId());
 
-        HelperExecutors.sync().execute(() -> {
-            Bukkit.getPluginManager().callEvent(new PassLoadEvent(pass));
-        });
+            return pass;
+        }), new FutureCallback<>() {
+            @Override
+            public void onSuccess(Pass pass) {
+                if (pass == null) {
+                    ShopPlugin.LOGGER.warning("No current pass loaded.");
+                } else {
+                    ShopPlugin.LOGGER.info("Current pass loaded: " + pass.getId());
+                    Bukkit.getPluginManager().callEvent(new PassLoadEvent(pass));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Throwable throwable) {
+                ShopPlugin.LOGGER.log(Level.SEVERE, "Failed to load current pass", throwable);
+                // TODO: retry
+            }
+        }, HelperExecutors.sync());
     }
 
     @Override

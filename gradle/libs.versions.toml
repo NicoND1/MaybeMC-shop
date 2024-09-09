@@ -4,9 +4,7 @@
 [versions]
 com-comphenix-packetwrapper-packetwrapper = "1.20-2.2.1"
 com-comphenix-protocol-protocollib = "5.1.0"
-de-dytanic-cloudnet-cloudnet-bridge = "3.4.0-RELEASE"
-de-dytanic-cloudnet-cloudnet-driver = "3.4.0-RELEASE"
-de-dytanic-cloudnet-cloudnet-wrapper-jvm = "3.4.0-RELEASE"
+cloudnet = "3.4.0-RELEASE"
 io-papermc-paper-paper-api = "1.21-R0.1-SNAPSHOT"
 me-lucko-helper = "5.9.0"
 net-luckperms-api = "5.3"
@@ -24,9 +22,10 @@ netty = "4.1.86.Final"
 [libraries]
 com-comphenix-packetwrapper-packetwrapper = { module = "com.comphenix.packetwrapper:PacketWrapper", version.ref = "com-comphenix-packetwrapper-packetwrapper" }
 com-comphenix-protocol-protocollib = { module = "com.comphenix.protocol:ProtocolLib", version.ref = "com-comphenix-protocol-protocollib" }
-de-dytanic-cloudnet-cloudnet-bridge = { module = "de.dytanic.cloudnet:cloudnet-bridge", version.ref = "de-dytanic-cloudnet-cloudnet-bridge" }
-de-dytanic-cloudnet-cloudnet-driver = { module = "de.dytanic.cloudnet:cloudnet-driver", version.ref = "de-dytanic-cloudnet-cloudnet-driver" }
-de-dytanic-cloudnet-cloudnet-wrapper-jvm = { module = "de.dytanic.cloudnet:cloudnet-wrapper-jvm", version.ref = "de-dytanic-cloudnet-cloudnet-wrapper-jvm" }
+de-dytanic-cloudnet-cloudnet-bridge = { module = "de.dytanic.cloudnet:cloudnet-bridge", version.ref = "cloudnet" }
+de-dytanic-cloudnet-cloudnet-driver = { module = "de.dytanic.cloudnet:cloudnet-driver", version.ref = "cloudnet" }
+de-dytanic-cloudnet-cloudnet-wrapper-jvm = { module = "de.dytanic.cloudnet:cloudnet-wrapper-jvm", version.ref = "cloudnet" }
+de-dytanic-cloudnet-cloudnet = { module = "de.dytanic.cloudnet:cloudnet", version.ref = "cloudnet" }
 io-papermc-paper-paper-api = { module = "io.papermc.paper:paper-api", version.ref = "io-papermc-paper-paper-api" }
 me-lucko-helper = { module = "me.lucko:helper", version.ref = "me-lucko-helper" }
 net-luckperms-api = { module = "net.luckperms:api", version.ref = "net-luckperms-api" }

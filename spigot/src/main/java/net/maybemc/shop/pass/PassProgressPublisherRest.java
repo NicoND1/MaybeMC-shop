@@ -30,7 +30,7 @@ public final class PassProgressPublisherRest implements Publisher<PassProgress> 
         double experienceToAdd = progress.flush();
 
         return CompletableFuture.supplyAsync(() -> {
-            String url = this.shopConfig.getPassApiEndpoint() + "/progress/" + progress.getPlayer() + "/add";
+            String url = this.shopConfig.getPassApiEndpoint() + "/api/v1/pass/find/" + progress.getPassId() + "/progress/" + progress.getPlayer() + "/add";
             this.restTemplate.postForEntity(url, experienceToAdd, Void.class);
             return null;
         });

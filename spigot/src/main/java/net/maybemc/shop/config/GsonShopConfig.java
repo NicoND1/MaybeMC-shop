@@ -8,6 +8,7 @@ import com.google.gson.JsonSerializationContext;
 import net.maybemc.meybee.api.json.MeybeeGson;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.icon.registry.IconRegistry;
+import net.maybemc.shop.pass.PassNPCConfig;
 import net.maybemc.shop.product.factory.ProductFactory;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,6 +79,11 @@ public class GsonShopConfig extends MeybeeGson<ShopConfig> {
             passApiEndpint = jsonObject.get("passApiEndpoint").getAsString();
         }
 
-        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings, enableHeadhunt, passApiEndpint);
+        PassNPCConfig passNPC = null;
+        if (jsonObject.has("passNPC")) {
+            passNPC = jsonDeserializationContext.deserialize(jsonObject.getAsJsonObject("passNPC"), PassNPCConfig.class);
+        }
+
+        return new ShopConfig(languagePackName, new IconRegistry(iconRegistryMap), productFactories, enableLottery, enableGreetings, enableHeadhunt, passApiEndpint, passNPC);
     }
 }

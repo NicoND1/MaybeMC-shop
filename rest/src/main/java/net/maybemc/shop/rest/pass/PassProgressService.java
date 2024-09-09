@@ -60,7 +60,7 @@ public final class PassProgressService {
                 return new PassProgress(player, passId, 0.0D, new Date(), new HashSet<>(), 0.0D);
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error getting pass progress for pass " + passId + " for player " + player, e);
         }
     }
 
@@ -73,7 +73,7 @@ public final class PassProgressService {
 
             update.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error adding pass progress for pass " + passId + " for player" + player, e);
         }
     }
 
@@ -99,7 +99,7 @@ public final class PassProgressService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error collecting pass reward for pass " + passId + " for player " + player, e);
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.maybemc.shop.pass;
 
+import me.lucko.helper.menu.Gui;
 import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.api.user.User;
 import net.maybemc.meybee.api.user.UserRepository;
@@ -34,6 +35,8 @@ public class PassListener implements Listener {
             totalUser.getUserScope(repository.progressScopeKey()).invalidateValue();
         }
 
-        // TODO: close / reload related guis
+        for (PassGui openGui : Gui.getOpenGuis(PassGui.class)) {
+            openGui.close();
+        }
     }
 }

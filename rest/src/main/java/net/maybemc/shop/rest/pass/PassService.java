@@ -13,8 +13,11 @@ import net.maybemc.shop.common.pass.protocol.PassReloadPacket;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -32,6 +35,7 @@ import java.util.concurrent.TimeUnit;
  * @author Nico_ND1
  */
 @Service
+@EnableScheduling
 @Getter
 public final class PassService {
     private final Database database;
@@ -44,7 +48,7 @@ public final class PassService {
         this.packetClient = packetClient;
     }
 
-    @Scheduled(fixedDelay = 0L, fixedRate = 1L, timeUnit = TimeUnit.MINUTES)
+    @Scheduled(initialDelay = 0L, fixedRate = 1L, timeUnit = TimeUnit.MINUTES)
     public void testForNewPass() {
         Date currentTime = new Date();
 
@@ -94,7 +98,7 @@ public final class PassService {
             }
             return Optional.empty();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error finding current pass", e);
         }
     }
 
@@ -113,7 +117,7 @@ public final class PassService {
             }
             return Optional.of(generatedKeys.getInt(1));
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error creating pass: " + name, e);
         }
     }
 
@@ -132,7 +136,7 @@ public final class PassService {
 
             return Optional.of(mapPass(resultSet, selectLevels, selectRewards, selectRewardLevels));
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error getting pass by id: " + id, e);
         }
     }
 
@@ -150,7 +154,7 @@ public final class PassService {
 
             return passes;
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error getting all passes", e);
         }
     }
 

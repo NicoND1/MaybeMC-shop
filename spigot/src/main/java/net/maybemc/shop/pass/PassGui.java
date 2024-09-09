@@ -3,7 +3,10 @@ package net.maybemc.shop.pass;
 import me.lucko.helper.item.ItemStackBuilder;
 import me.lucko.helper.menu.Gui;
 import me.lucko.helper.menu.Item;
+import me.lucko.helper.scheduler.HelperExecutors;
 import net.maybemc.meybee.api.Meybee;
+import net.maybemc.meybee.api.future.FutureCallback;
+import net.maybemc.meybee.api.future.Futures;
 import net.maybemc.meybee.api.i18n.DurationTranslator;
 import net.maybemc.meybee.api.i18n.DurationTranslatorBuilder;
 import net.maybemc.meybee.api.i18n.LanguagePack;
@@ -22,11 +25,13 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 
 /**
  * @author Nico_ND1
@@ -39,6 +44,7 @@ public class PassGui extends Gui {
     private final LanguagePack languagePack;
 
     private int cursor = 0;
+    private boolean collecting;
 
     public PassGui(Player player, PassProgress progress, LanguagePack languagePack) {
         super(player, 4, languagePack.translate(player.getUniqueId(), "pass-gui-title"));
@@ -104,8 +110,8 @@ public class PassGui extends Gui {
         Object[] args = new Object[] {durationTranslator.translate(getPlayer().getUniqueId(), this.pass.getEndTime().getTime() - System.currentTimeMillis())};
 
         setItem(7, ItemStackBuilder.of(Material.CLOCK)
-            .name(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-information-pass-" + this.pass.getName() + "-name", args))
-            .lore(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-information-pass-" + this.pass.getName() + "-lore", args).split("\n"))
+            .name(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-information-pass-name", args))
+            .lore(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-information-pass-lore", args).split("\n"))
             .buildItem().build());
     }
 
@@ -119,12 +125,14 @@ public class PassGui extends Gui {
 
             if (hasLevel) {
                 setItem(slot, ItemStackBuilder.of(Material.LIME_STAINED_GLASS_PANE)
+                    .amount(level.getLevel())
                     .name(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-name-reached", level.getLevel(), level.getExperience()))
                     .lore(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-lore-reached", level.getLevel(), level.getExperience()).split("\n"))
                     .buildItem().build());
             } else {
-                setItem(slot, ItemStackBuilder.of(Material.RED_STAINED_GLASS_PANE)
-                    .name(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-name-not-reached", level.getLevel(), level.getExperience()))
+                setItem(slot, ItemStackBuilder.of(Material.WHITE_STAINED_GLASS_PANE)
+                    .amount(level.getLevel())
+                    .name(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-name-not-reached", level.getLevel(), level.getExperience(), this.progress.getExperience()))
                     .lore(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-lore-not-reached", level.getLevel(), level.getExperience(), this.progress.getExperience()).split("\n"))
                     .buildItem().build());
             }
@@ -132,23 +140,80 @@ public class PassGui extends Gui {
             Optional<PassReward> rewardOptional = this.pass.findRewardByLevel(level.getLevel());
             if (rewardOptional.isPresent()) {
                 PassReward reward = rewardOptional.get();
-                ProductData rewardData = reward.getProduct();
-                if (rewardData == null) {
-                    ShopPlugin.LOGGER.warning("Pass reward " + reward.getId() + " has no product");
-                    // TODO: maybe show this in frontend? (as well as other similar behaviours)
-                    continue;
-                }
-
-                Product product = PassRewardCache.resolve(rewardData);
-                setItem(slot + 9, product.iconBuilder(user).buildItem().build());
+                drawReward(hasLevel, slot + 9, reward, user);
+            } else {
+                removeItem(slot + 9);
             }
+
+            slot++;
         }
+    }
+
+    private void drawReward(boolean hasLevel, int slot, PassReward reward, User user) {
+        ProductData rewardData = reward.getProduct();
+        if (rewardData == null) {
+            ShopPlugin.LOGGER.warning("Pass reward " + reward.getId() + " has no product");
+            // TODO: maybe show this in frontend? (as well as other similar behaviours)
+            return;
+        }
+
+        Product product = PassRewardCache.resolve(rewardData);
+        boolean hasCollected = this.progress.hasCollectedReward(reward);
+        String[] lore;
+        if (hasLevel) {
+            if (hasCollected) {
+                lore = languagePack.translate(user, "pass-gui-level-reward-lore-collected", product.translateName(user)).split("\n");
+            } else if (this.collecting) {
+                lore = languagePack.translate(user, "pass-gui-level-reward-lore-collecting", product.translateName(user)).split("\n");
+            } else {
+                lore = languagePack.translate(user, "pass-gui-level-reward-lore-collect", product.translateName(user)).split("\n");
+            }
+        } else {
+            lore = languagePack.translate(user, "pass-gui-level-reward-lore-not-reached").split("\n");
+        }
+
+        setItem(slot, ItemStackBuilder.of(product.iconSupplier().supplyIcon(user))
+            .hideAttributes()
+            .name(product.translateName(user))
+            .lore(lore)
+            .buildItem()
+            .bind(ClickType.LEFT, () -> {
+                if (hasLevel && !hasCollected) {
+                    if (this.collecting) {
+                        getPlayer().sendMessage(languagePack.translate(getPlayer().getUniqueId(), "pass-gui-level-reward-collecting"));
+                        return;
+                    }
+
+                    this.collecting = true;
+                    drawReward(hasLevel, slot, reward, user);
+
+                    PassRepository repository = Meybee.getInstance().getProvider(PassRepository.class);
+                    Futures.addCallback(repository.collectReward(this.pass, getPlayer().getUniqueId(), reward), new FutureCallback<>() {
+                        @Override
+                        public void onSuccess(Void unused) {
+                            PassGui.this.progress.onRewardCollected(reward);
+                            PassGui.this.collecting = false;
+                            redraw();
+
+                            product.giveTo(user);
+                            getPlayer().playSound(getPlayer(), Sound.ENTITY_PLAYER_LEVELUP, 1F, 1F);
+                        }
+
+                        @Override
+                        public void onFailure(@NotNull Throwable throwable) {
+                            ShopPlugin.LOGGER.log(Level.SEVERE, "Failed to collect reward " + reward.getId() + " for " + getPlayer().getUniqueId(), throwable);
+                            getPlayer().sendMessage(languagePack.translate(getPlayer().getUniqueId(), "error"));
+                            PassGui.this.collecting = false;
+                        }
+                    }, HelperExecutors.sync(), 10L, TimeUnit.SECONDS);
+                }
+            }).build());
     }
 
     private List<PassLevel> getLevelsShown() {
         List<PassLevel> levels = new ArrayList<>(9);
         for (int i = cursor; i < cursor + 9; i++) {
-            levels.add(this.pass.findLevel(i + 1).orElseThrow(NullPointerException::new));
+            this.pass.findLevel(i + 1).ifPresent(levels::add);
         }
         return levels;
     }
