@@ -66,7 +66,7 @@ public class RandomItems {
         this.random = new SecureRandom();
     }
 
-    private LotteryItemInfo pollItem() {
+    public LotteryItemInfo pollItem() {
         double randomValue = random.nextDouble() * accumulatedWeight;
         for (Pair<LotteryItemInfo, Double> item : items) {
             if (item.getValue() >= randomValue) {
