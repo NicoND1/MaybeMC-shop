@@ -4,10 +4,6 @@
     <content url="file://$MODULE_DIR$/../../../spigot/build/generated/sources/annotationProcessor/java/main">
       <sourceFolder url="file://$MODULE_DIR$/../../../spigot/build/generated/sources/annotationProcessor/java/main" isTestSource="false" generated="true" />
     </content>
-    <content url="file://$MODULE_DIR$/../../../spigot/src/main" dumb="true">
-      <sourceFolder url="file://$MODULE_DIR$/../../../spigot/src/main/java" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/../../../spigot/src/main/resources" type="java-resource" />
-    </content>
   </component>
   <component name="FacetManager">
     <facet type="minecraft" name="Minecraft">
@@ -15,6 +11,7 @@
         <autoDetectTypes>
           <platformType>PAPER</platformType>
           <platformType>MCP</platformType>
+          <platformType>SPIGOT</platformType>
           <platformType>ADVENTURE</platformType>
         </autoDetectTypes>
         <projectReimportVersion>1</projectReimportVersion>

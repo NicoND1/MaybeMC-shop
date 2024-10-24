@@ -3,7 +3,6 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/frontend.iml" filepath="$PROJECT_DIR$/frontend.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/shop.iml" filepath="$PROJECT_DIR$/.idea/shop.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/cloudnet/shop.cloudnet.main.iml" filepath="$PROJECT_DIR$/.idea/modules/cloudnet/shop.cloudnet.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/shop.common.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common/shop.common.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/shop.main.iml" filepath="$PROJECT_DIR$/.idea/modules/shop.main.iml" />

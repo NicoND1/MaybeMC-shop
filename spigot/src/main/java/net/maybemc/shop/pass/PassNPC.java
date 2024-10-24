@@ -65,6 +65,8 @@ public class PassNPC {
                         notCollectedRewards = (int) pass.getRewards().stream()
                             .filter(reward -> !progress.hasCollectedReward(reward))
                             .count();
+                    } else if (!userScope.hasValueLoading()) {
+                        userScope.loadValue();
                     }
 
                     return languagePack.translate(user, "pass-npc-subtitle", currentLevel, currentExperience, notCollectedRewards);

@@ -24,7 +24,7 @@ public class SpawnedHeadhuntHead {
         this.id = id;
         this.location = location;
 
-        this.hologram = new DistanceHologram(location.clone().subtract(0, 0.5, 0), 100.0D, this::canSee);
+        this.hologram = new DistanceHologram(location.clone().subtract(0, 0.75, 0), 100.0D, this::canSee);
         this.hologram.addLine(DistanceHologramLine.create(0, (String) null).dontSendText().setEquipment(EquipmentSlot.HEAD, headhunt.getHeadItem()));
         this.hologram.spawn();
     }
