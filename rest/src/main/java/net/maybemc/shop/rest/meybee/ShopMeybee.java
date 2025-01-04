@@ -6,6 +6,7 @@ import net.maybemc.meybee.api.database.Database;
 import net.maybemc.meybee.api.database.DatabaseProvider;
 import net.maybemc.meybee.api.json.GsonProvider;
 import net.maybemc.meybee.api.protocol.PacketRegistry;
+import net.maybemc.meybee.api.protocol.ProtocolConfig;
 import net.maybemc.meybee.api.protocol.client.PacketClient;
 import net.maybemc.meybee.common.CommonMeybee;
 import net.maybemc.moogle.Moogle;
@@ -60,7 +61,14 @@ public class ShopMeybee extends CommonMeybee {
     public PacketClient packetClient() {
         PacketRegistry packetRegistry = new PacketRegistry();
         ShopPacketRegister.registerPackets(packetRegistry);
-        PacketClient packetClient = new PacketClient("shop", "localhost", PacketRegistry.DEFAULT_PORT, packetRegistry);
+
+        ProtocolConfig protocolConfig;
+        try {
+            protocolConfig = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(ProtocolConfig.class);
+        } catch (IOException | InstantiationException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+        PacketClient packetClient = new PacketClient("shop", protocolConfig.getHost(), protocolConfig.getPort(), packetRegistry);
         packetClient.start();
 
         Meybee.getInstance().registerProvider(packetClient);

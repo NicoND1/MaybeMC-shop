@@ -3,6 +3,7 @@ package net.maybemc.shop.headhunt;
 import lombok.Data;
 import net.maybemc.meybee.spigot.config.Sound;
 import net.maybemc.shop.product.Product;
+import org.apache.commons.lang.math.RandomUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Date;
@@ -20,9 +21,20 @@ public class Headhunt {
     private Map<String, List<Product>> componentRewards; // TODO: move into head object (and maybe rename)
     private List<Product> finishRewards;
     private ItemStack headItem;
+    private List<ItemStack> headItems;
     private List<ComponentHead> heads;
     private HeadhuntHeadParticle headParticle;
     private Sound collectSound;
+
+    public ItemStack getHeadItem() {
+        if (headItem != null) {
+            return headItem;
+        } else if (headItems != null) {
+            return headItems.get(RandomUtils.nextInt(headItems.size()));
+        } else {
+            throw new IllegalStateException();
+        }
+    }
 
     public int countComponentHeads(String componentName) {
         return heads.stream().filter(head -> head.getComponentName().equals(componentName)).mapToInt(ComponentHead::getMaxId).sum();

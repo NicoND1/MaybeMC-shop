@@ -9,6 +9,7 @@ import net.maybemc.meybee.spigot.hologram.packet.DistanceHologramLine;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * @author Nico_ND1
@@ -25,7 +26,8 @@ public class SpawnedHeadhuntHead {
         this.location = location;
 
         this.hologram = new DistanceHologram(location.clone().subtract(0, 0.75, 0), 100.0D, this::canSee);
-        this.hologram.addLine(DistanceHologramLine.create(0, (String) null).dontSendText().setEquipment(EquipmentSlot.HEAD, headhunt.getHeadItem()));
+        ItemStack headItem = headhunt.getHeadItem();
+        this.hologram.addLine(DistanceHologramLine.create(0, (String) null).dontSendText().setEquipment(EquipmentSlot.HEAD, headItem));
         this.hologram.spawn();
     }
 

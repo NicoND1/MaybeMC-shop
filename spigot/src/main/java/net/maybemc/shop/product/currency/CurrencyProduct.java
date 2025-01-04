@@ -95,7 +95,7 @@ public class CurrencyProduct extends Product {
         return getLanguagePack().translate(
             viewer,
             String.format("product-currency-%s-name", key),
-            amount
+            getPrice()
         );
     }
 

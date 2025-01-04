@@ -33,6 +33,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -133,7 +134,7 @@ public class ShopPlugin extends JavaPlugin {
 
             getCommand("headhunt").setExecutor(new HeadhuntCommand());
         } catch (IOException | InstantiationException | IllegalAccessException e) {
-            throw new RuntimeException(e);
+            Meybee.getLogger().log(Level.WARNING, "Failed to load headhunt config", e);
         }
     }
 }

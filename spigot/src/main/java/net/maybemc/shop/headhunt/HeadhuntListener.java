@@ -125,7 +125,8 @@ public class HeadhuntListener implements Listener {
         Product reward = service.getRandomReward();
         reward.giveTo(user);
 
-        player.spigot().sendMessage(new ComponentBuilder(languagePack.translate(user, "headhunt-collect-head-reward", reward.translateName(user), foundCount, totalCount))
+        player.spigot().sendMessage(new ComponentBuilder()
+            .append(languagePack.translate(user, "headhunt-collect-head-reward", reward.translateName(user), foundCount, totalCount))
             .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/headhunt"))
             .create());
     }
