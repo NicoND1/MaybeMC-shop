@@ -26,18 +26,18 @@ allprojects {
         mavenLocal()
 
         maven {
-            url = uri('https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-snapshots')
+            url = uri('https://nexus.reluxa.net/repository/maven-snapshots')
             credentials {
-                username = project.findProperty("maybemc-maven-snapshots-username") ?: ""
-                password = project.findProperty("maybemc-maven-snapshots-password") ?: ""
+                username = project.findProperty("reluxa-username") ?: ""
+                password = project.findProperty("reluxa-password") ?: ""
             }
         }
 
         maven {
-            url = uri('https://maven.pkg.jetbrains.space/maybemc/p/maybemc/maven-releases')
+            url = uri('https://nexus.reluxa.net/repository/maven-releases')
             credentials {
-                username = project.findProperty("maybemc-maven-snapshots-username") ?: ""
-                password = project.findProperty("maybemc-maven-snapshots-password") ?: ""
+                username = project.findProperty("reluxa-username") ?: ""
+                password = project.findProperty("reluxa-password") ?: ""
             }
         }
 
