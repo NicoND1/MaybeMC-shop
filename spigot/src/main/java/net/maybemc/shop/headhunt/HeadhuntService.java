@@ -17,9 +17,7 @@ import net.maybemc.meybee.spigot.npc.NPC;
 import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.product.Product;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;

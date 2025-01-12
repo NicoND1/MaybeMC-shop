@@ -10,8 +10,6 @@ import net.maybemc.meybee.api.user.scope.UserScope;
 import net.maybemc.meybee.api.user.scope.publisher.PublisherType;
 import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.product.Product;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -125,9 +123,6 @@ public class HeadhuntListener implements Listener {
         Product reward = service.getRandomReward();
         reward.giveTo(user);
 
-        player.spigot().sendMessage(new ComponentBuilder()
-            .append(languagePack.translate(user, "headhunt-collect-head-reward", reward.translateName(user), foundCount, totalCount))
-            .event(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/headhunt"))
-            .create());
+        player.sendMessage(languagePack.translate(user, "headhunt-collect-head-reward", reward.translateName(user), foundCount, totalCount));
     }
 }
