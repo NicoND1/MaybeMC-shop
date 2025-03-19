@@ -347,7 +347,7 @@ public class LotterySpinGui extends Gui {
             if (syncedPlayerOptional.isPresent()) {
                 Map<String, String> dataMap = new HashMap<>();
                 dataMap.put("chest-id", chest.getId());
-                dataMap.put("win-index", Integer.toString(chest.getItems().indexOf(getWin())));
+                dataMap.put("win-index", Integer.toString(chest.getItems().indexOf(getWin()))); // TODO: win index is (currently) always -1
 
                 SyncedPlayer syncedPlayer = syncedPlayerOptional.get();
                 syncedPlayer.executeCustomAction("lottery-win-animation", dataMap);

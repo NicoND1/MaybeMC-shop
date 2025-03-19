@@ -61,14 +61,15 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
             }));
         }
 
-        if (products == null) {
-            drawSubCategories();
-        } else {
-            drawProducts(designConfig);
-        }
+        drawProducts(designConfig);
+        drawSubCategories();
     }
 
     private void drawSubCategories() {
+        if (category.getSubCategories() == null) {
+            return;
+        }
+
         for (ShopCatalogCategory subCategory : category.getSubCategories()) {
             setItem(subCategory.getSlot(), ItemStackBuilder.of(subCategory.buildIcon(user)).buildConsumer(event -> {
                 Gui nextGui = new CatalogCategoryGui(getPlayer(), languagePack, this, subCategory);
@@ -80,6 +81,10 @@ public class CatalogCategoryGui extends CommonGui implements Runnable {
     }
 
     private void drawProducts(GlobalDesignConfig designConfig) {
+        if (products == null) {
+            return;
+        }
+
         if (page == 0 && products.size() > 1) {
             setItem(category.getInventoryHeight() * 9 + 8, ItemStackBuilder.of(designConfig.getNextPageItemFor(user)).buildConsumer(event -> {
                 page++;

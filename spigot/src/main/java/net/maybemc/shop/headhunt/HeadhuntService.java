@@ -18,6 +18,7 @@ import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.product.Product;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.event.inventory.ClickType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,8 +106,10 @@ public class HeadhuntService {
         if (npcConfig != null) {
             NPC npc = new MeybeeNPC(npcConfig.getWarp().toLocation(), npcConfig.getTexture());
             npc.registerListener(event -> {
-                HeadhuntGui.openGui(event.player());
-                event.player().playSound(event.player(), Sound.UI_BUTTON_CLICK, 1F, 1F);
+                if (event.clickType() == ClickType.RIGHT) {
+                    HeadhuntGui.openGui(event.player());
+                    event.player().playSound(event.player(), Sound.UI_BUTTON_CLICK, 1F, 1F);
+                }
             });
             npc.spawn();
 
