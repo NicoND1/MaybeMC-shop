@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * @author Nico_ND1
  */
-@Configuration
 public class GsonConfigurator implements WebMvcConfigurer {
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {

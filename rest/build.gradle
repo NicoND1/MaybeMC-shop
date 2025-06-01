@@ -19,6 +19,8 @@ repositories {
 dependencies {
     implementation project(":common")
 
+    implementation libs.random.string
+
     implementation libs.net.maybemc.moogle.common
     implementation libs.net.maybemc.moogle.objects
 
@@ -35,6 +37,7 @@ dependencies {
     implementation libs.spring.boot.autoconfigure
     //implementation libs.spring.boot.starter.security
     implementation libs.spring.boot.starter.validation
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
 
     implementation libs.log4j
 

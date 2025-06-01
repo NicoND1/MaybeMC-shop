@@ -1,0 +1,13 @@
+{
+	"betaLogin": true,
+	"betaLoginDurationTranslator": {
+		"mode": "LONGEST_TIME_UNIT_WITH_NEXT_LOWER",
+		"shortUnitNames": true,
+		"timeUnits": [
+			"DAYS",
+			"HOURS",
+			"MINUTES"
+		]
+	},
+	"restEndpoint": "http://192.168.0.11:8881/api/v1"
+}

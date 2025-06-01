@@ -7,4 +7,5 @@ include 'spigot'
 include 'rest'
 include 'common'
 include 'cloudnet'
+include 'proxy'
 

@@ -6,6 +6,7 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/cloudnet/shop.cloudnet.main.iml" filepath="$PROJECT_DIR$/.idea/modules/cloudnet/shop.cloudnet.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/shop.common.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common/shop.common.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/shop.main.iml" filepath="$PROJECT_DIR$/.idea/modules/shop.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/proxy/shop.proxy.main.iml" filepath="$PROJECT_DIR$/.idea/modules/proxy/shop.proxy.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/rest/shop.rest.main.iml" filepath="$PROJECT_DIR$/.idea/modules/rest/shop.rest.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/spigot/shop.spigot.main.iml" filepath="$PROJECT_DIR$/.idea/modules/spigot/shop.spigot.main.iml" />
     </modules>

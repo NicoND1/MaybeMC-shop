@@ -32,6 +32,7 @@ net-luckperms-api = { module = "net.luckperms:api", version.ref = "net-luckperms
 net-maybemc-cosmetics-spigot = { module = "net.maybemc.cosmetics:spigot", version.ref = "net-maybemc-cosmetics-spigot" }
 net-maybemc-meybee-common = { module = "net.maybemc.meybee:common", version.ref = "net-maybemc-meybee" }
 net-maybemc-meybee-spigot = { module = "net.maybemc.meybee:spigot", version.ref = "net-maybemc-meybee" }
+net-maybemc-meybee-proxy = { module = "net.maybemc.meybee:proxy", version.ref = "net-maybemc-meybee" }
 net-maybemc-moogle-spigot = { module = "net.maybemc.moogle:spigot", version.ref = "net-maybemc-moogle" }
 net-maybemc-moogle-common = { module = "net.maybemc.moogle:common", version.ref = "net-maybemc-moogle" }
 net-maybemc-moogle-objects = { module = "net.maybemc.moogle:objects", version.ref = "net-maybemc-moogle" }
@@ -41,6 +42,9 @@ org-projectlombok-lombok = { module = "org.projectlombok:lombok", version.ref = 
 org-spigotmc-spigot = { module = "org.spigotmc:spigot", version.ref = "org-spigotmc-spigot" }
 org-spigotmc-spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "org-spigotmc-spigot-api" }
 annotations = "org.jetbrains:annotations:24.0.1"
+
+velocity = "com.velocitypowered:velocity-api:3.4.0-SNAPSHOT"
+random-string = "net.moznion:random-string:1.1.0"
 
 spring-boot-starter-parent = { module = "org.springframework.boot:spring-boot-starter-parent", version.ref = "spring-boot" }
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }

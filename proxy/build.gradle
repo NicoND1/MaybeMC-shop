@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+dependencies {
+    implementation project(":common")
+
+    compileOnly libs.velocity
+    annotationProcessor libs.velocity
+
+    compileOnly libs.net.maybemc.meybee.proxy
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.bridge
+    compileOnly libs.de.dytanic.cloudnet.cloudnet.driver
+
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
+    //implementation 'org.springframework:spring-webflux:6.2.7'
+    implementation("org.springframework.boot:spring-boot-starter-webflux:3.4.5")
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {
+        maven {
+            url = uri('https://nexus.reluxa.net/repository/maven-snapshots')
+            credentials {
+                username = project.findProperty("reluxa-username") ?: ""
+                password = project.findProperty("reluxa-password") ?: ""
+            }
+        }
+    }
+}
+
+jar {
+    dependsOn(":common:build")
+
+    archiveBaseName.set("shop")
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+}
