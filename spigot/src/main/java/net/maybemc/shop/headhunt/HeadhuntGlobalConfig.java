@@ -10,7 +10,7 @@ import net.maybemc.shop.config.ShopConfig;
 import net.maybemc.shop.icon.IconSupplier;
 import net.maybemc.shop.product.GsonProduct;
 import net.maybemc.shop.product.Product;
-import org.apache.commons.lang.math.RandomUtils;
+import org.apache.commons.lang3.RandomUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Date;
@@ -41,7 +41,7 @@ public class HeadhuntGlobalConfig implements GsonCreator {
     }
 
     public Product getHeadReward() {
-        return headRewardPool.get(RandomUtils.nextInt(headRewardPool.size()));
+        return headRewardPool.get(RandomUtils.nextInt(0, headRewardPool.size()));
     }
 
     public Optional<Headhunt> getActiveHeadhunt() {

@@ -3,7 +3,7 @@ package net.maybemc.shop.headhunt;
 import lombok.Data;
 import net.maybemc.meybee.spigot.config.Sound;
 import net.maybemc.shop.product.Product;
-import org.apache.commons.lang.math.RandomUtils;
+import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Date;
@@ -30,7 +30,7 @@ public class Headhunt {
         if (headItem != null) {
             return headItem;
         } else if (headItems != null) {
-            return headItems.get(RandomUtils.nextInt(headItems.size()));
+            return headItems.get(RandomUtils.nextInt(0, headItems.size()));
         } else {
             throw new IllegalStateException();
         }
