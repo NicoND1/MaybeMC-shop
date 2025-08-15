@@ -5,12 +5,6 @@ import me.lucko.helper.item.ItemStackBuilder;
 import me.lucko.helper.menu.Gui;
 import me.lucko.helper.scheduler.HelperExecutors;
 import me.lucko.helper.scheduler.Task;
-import net.maybemc.shop.lottery.LotteryChest;
-import net.maybemc.shop.lottery.LotteryWinEvent;
-import net.maybemc.shop.lottery.LotteryWinListener;
-import net.maybemc.shop.lottery.RandomItems;
-import net.maybemc.shop.lottery.item.LotteryItem;
-import net.maybemc.shop.lottery.item.bundle.LotteryItemBundle;
 import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.api.future.FutureCallback;
 import net.maybemc.meybee.api.future.Futures;
@@ -19,6 +13,12 @@ import net.maybemc.meybee.api.user.User;
 import net.maybemc.meybee.api.user.UserRepository;
 import net.maybemc.playersynchro.player.SyncedPlayer;
 import net.maybemc.playersynchro.spigot.PlayerSynchronizationPlugin;
+import net.maybemc.shop.lottery.LotteryChest;
+import net.maybemc.shop.lottery.LotteryWinEvent;
+import net.maybemc.shop.lottery.LotteryWinListener;
+import net.maybemc.shop.lottery.RandomItems;
+import net.maybemc.shop.lottery.item.LotteryItem;
+import net.maybemc.shop.lottery.item.bundle.LotteryItemBundle;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -28,6 +28,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,18 +51,13 @@ public class LotterySpinGui extends Gui {
     private int winCursor;
     private int cursor = 0;
 
-    private Delay[] delays;
-    private int delayCursor = 0;
-    private int tick = 0, delayTick = 0;
-    private int maxDistanceForSecondLastDelay;
-    private boolean canEnterSecondLastDelay;
-    private int maxDistanceForWinEnable;
-    private boolean canWin;
+    private LootBoxAnimation lootBoxAnimation;
 
     private final Task task;
     private int winGuiDelay;
     private LotteryItem.GiveResult giveResult;
     private boolean won;
+    private double speed;
 
     public LotterySpinGui(Player player, LanguagePack languagePack, LotteryChest chest, Runnable giveBackRunnable) {
         super(player, 5, languagePack.translate(player.getUniqueId(), "lottery-spin-gui-title"));
@@ -72,21 +68,36 @@ public class LotterySpinGui extends Gui {
 
         pollItems();
 
-        int offset = calculateProbabilityOffset();
-        delays = new Delay[7];
-        for (int i = 0; i < delays.length; i++) {
-            delays[i] = getRandomDelay(i, delays, offset);
-        }
-
-        maxDistanceForSecondLastDelay = random(7, 10);
-        maxDistanceForWinEnable = random(2, 4);
-
         task = Schedulers.sync().runRepeating(this::tick, 1L, 1L);
         bind(this::onClose);
+
+        startAnimation();
+    }
+
+    private void startAnimation() {
+        lootBoxAnimation = new LootBoxAnimation(Arrays.asList(this.totalItems), this.winCursor)
+            .onPositionUpdate(this::updateDisplay)
+            .onSpeedChange(speed -> this.speed = speed)
+            .onComplete(this::win);
+        lootBoxAnimation.start();
+    }
+
+    private void updateDisplay(int position) {
+        cursor = position + 2;
+        redraw();
+        playTickSound();
+    }
+
+    private void playTickSound() {
+        float pitch = (float) Math.max(0.5, Math.min(2.0, speed * 10));
+        float volume = Math.max(0.1f, Math.min(0.8f, (float) speed * 2));
+
+        getPlayer().playSound(getPlayer().getLocation(), Sound.BLOCK_AMETHYST_BLOCK_PLACE, volume, pitch);
     }
 
     private void onClose() {
         task.close();
+        lootBoxAnimation.stop();
         win();
     }
 
@@ -96,8 +107,6 @@ public class LotterySpinGui extends Gui {
         winCursor = pair.getValue();
     }
 
-    private int totalTick;
-
     private void tick() {
         if (winGuiDelay > 0) {
             if (--winGuiDelay == 0) {
@@ -105,63 +114,6 @@ public class LotterySpinGui extends Gui {
 
                 Gui nextGui = new LotteryWinGui(getPlayer(), languagePack, chest, getWin(), giveResult);
                 nextGui.open();
-            }
-            return;
-        }
-
-        delayTick++;
-        totalTick++;
-        if (tick++ >= getCurrentDelay().delay()) {
-            moveCursorToNext();
-            tick = 0;
-
-            if (delayTick >= getCurrentDelay().ticksNeeded()) {
-                if (delayCursor == delays.length - 2) {
-                    if (canEnterSecondLastDelay) {
-                        delayCursor++;
-                        delayTick = 0;
-                    }
-                } else {
-                    delayCursor++;
-                    delayTick = 0;
-                }
-            }
-        }
-
-        if (!canEnterSecondLastDelay && delayCursor == delays.length - 2) {
-            int distance = getSimpleDistanceToWonItem(cursor);
-            if (distance < maxDistanceForSecondLastDelay) {
-                canEnterSecondLastDelay = true;
-            }
-        }
-
-        // TODO: more randomness to create more tension (esp. in the end)
-        /*if (!canEnterSecondLastDelay && delayCursor == delays.length - 2) {
-            if (cursor > totalItems.length - maxDistanceForSecondLastDelay) {
-                canEnterSecondLastDelay = true;
-                delayCursor++;
-            }
-        } else if (!canWin && delayCursor == delays.length - 1) {
-            if (cursor > totalItems.length - maxDistanceForWinEnable) {
-                canWin = true;
-            }
-        }*/
-    }
-
-    private void moveCursorToNext() {
-        if (cursor-- <= 0) {
-            cursor = totalItems.length;
-        }
-        /*if (cursor++ >= totalItems.length) {
-            cursor = 0;
-        }*/
-
-        getPlayer().playSound(getPlayer(), Sound.BLOCK_AMETHYST_BLOCK_PLACE, 1F, 1F);
-        redraw();
-
-        if (delayCursor >= delays.length - 2) {
-            if (cursor == winCursor) {
-                win();
             }
         }
     }
@@ -181,89 +133,12 @@ public class LotterySpinGui extends Gui {
     }
 
     private LotteryItem getItemAt(int index) {
-        if (index < 0) {
-            index = totalItems.length + index;
-        } else if (index >= totalItems.length) {
-            index = (totalItems.length - index) * -1;
+        while (index < 0) {
+            index += totalItems.length;
         }
+        index = index % totalItems.length;
+
         return totalItems[index];
-    }
-
-    private Delay getCurrentDelay() {
-        if (delayCursor >= delays.length - 1) {
-            return delays[delays.length - 1];
-        }
-        return delays[delayCursor];
-    }
-
-    private int calculateProbabilityOffset() {
-        Map<Double, Integer> configMap = new HashMap<>();
-        configMap.put(1.0D, -2);
-        configMap.put(0.8D, -1);
-        configMap.put(0.7D, 0);
-        configMap.put(0.4D, 2);
-        configMap.put(0.2D, 4);
-        configMap.put(0.1D, 7);
-        configMap.put(0.05D, 10);
-
-        double lowestProbability = 1.0D;
-        int offset = 0;
-        for (Map.Entry<Double, Integer> entry : configMap.entrySet()) {
-            if (getWin().getProbability() < entry.getKey() && getWin().getProbability() < lowestProbability) {
-                lowestProbability = entry.getKey();
-                offset = entry.getValue();
-            }
-        }
-
-        Map<Integer, Integer> distanceConfigMap = new HashMap<>();
-        distanceConfigMap.put(0, 8);
-        distanceConfigMap.put(1, 6);
-        distanceConfigMap.put(2, 3);
-        distanceConfigMap.put(3, 1);
-        Pair<Integer, Double> closestRareItem = getClosestRareItem(0.2D);
-        offset += distanceConfigMap.getOrDefault(closestRareItem.getKey(), 0);
-        offset += (int) (configMap.getOrDefault(closestRareItem.getValue(), 0) * 0.75D);
-        return offset;
-    }
-
-    private Pair<Integer, Double> getClosestRareItem(double maxProbability) {
-        int lowestDistance = Integer.MAX_VALUE;
-        double probability = 1.0D;
-        for (int i = 0; i < totalItems.length; i++) {
-            LotteryItem item = totalItems[i];
-            int distance = getDistanceToWonItem(i);
-            if (distance < lowestDistance && item.getProbability() < maxProbability) {
-                lowestDistance = distance;
-                probability = item.getProbability();
-            }
-        }
-        return Pair.of(lowestDistance, probability);
-    }
-
-    private int getDistanceToWonItem(int index) {
-        return Math.min(distanceToItem(index, winCursor), distanceToItem(winCursor, index));
-    }
-
-    private int distanceToItem(int fromIndex, int toIndex) {
-        return ((toIndex - fromIndex) + totalItems.length) % totalItems.length;
-    }
-
-    private int getSimpleDistanceToWonItem(int index) {
-        int distance = 0;
-        for (int i = index; i < totalItems.length; i++) {
-            if (i == winCursor) {
-                return distance;
-            }
-            distance++;
-        }
-
-        for (int i = 0; i <= winCursor; i++) {
-            if (i == winCursor) {
-                return distance;
-            }
-            distance++;
-        }
-        return distance;
     }
 
     @Override
@@ -362,31 +237,11 @@ public class LotterySpinGui extends Gui {
         winListener.playAnimation(getPlayer().getLocation(), user, chest, getWin());
     }
 
-    private Delay getRandomDelay(int index, Delay[] array, int offset) {
-        if (index <= 2) {
-            return new Delay(random(20, 30) + random(offset - 3, offset + 3), index > 1 ? random(1, 2) : 1);
-        } else if (index == 3) {
-            return new Delay(random(30, 40) + random(offset - 3, offset + 3), random(3, 4));
-        } else if (index == 4) {
-            return new Delay(random(offset + 15, offset + 20) + array[index - 1].ticksNeeded(), 7);
-        } else if (index == 5) {
-            return new Delay(random(offset + 15, offset + 25) + array[index - 1].ticksNeeded(), 8);
-        } else if (index == 6) {
-            return new Delay(random(10, 25) + array[index - 1].ticksNeeded(), 14);
-        } else if (index == 7) {
-            return new Delay(random(20, 30) + array[index - 1].ticksNeeded(), 19);
-        }
-        throw new RuntimeException("unreachable");
-    }
-
     public static int random(int min, int max) {
         return RANDOM.nextInt(max + 1 - min) + min;
     }
 
     private LotteryItem getWin() {
         return totalItems[winCursor];
-    }
-
-    private record Delay(int ticksNeeded, int delay) {
     }
 }

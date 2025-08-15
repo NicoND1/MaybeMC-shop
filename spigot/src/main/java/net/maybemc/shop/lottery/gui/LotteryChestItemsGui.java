@@ -39,7 +39,10 @@ public class LotteryChestItemsGui {
         gui.updateContent(chest.getItems().stream()
             .sorted(Comparator.comparingDouble(LotteryItemInfo::getProbability))
             .map(lotteryItem -> {
-                return ItemStackBuilder.of(lotteryItem.buildIcon(user)).buildItem().build();
+                String rarity = languagePack.translate(user, "rarity-" + lotteryItem.getRarity().name());
+                return ItemStackBuilder.of(lotteryItem.buildIcon(user))
+                    .lore(languagePack.translate(user, "lottery-chest-item-lore", lotteryItem.getProbability(), rarity).split("\n"))
+                    .buildItem().build();
             }).collect(Collectors.toList()));
         return gui;
     }

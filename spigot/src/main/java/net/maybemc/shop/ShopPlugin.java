@@ -50,7 +50,7 @@ public class ShopPlugin extends JavaPlugin {
         try {
             ShopConfig shopConfig = gsonProvider.preLoadAndGetConfig(ShopConfig.class);
             Meybee.getInstance().registerProvider(shopConfig.getIconRegistry());
-            languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPacksRecursively(shopConfig.getLanguagePackName(), "cities"); // TODO
+            languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPacksRecursively(shopConfig.getLanguagePackName(), "cities", "cosmetics"); // TODO
 
             ShopCatalogsConfig catalogsConfig = Meybee.getInstance().getProvider(GsonProvider.class).preLoadAndGetConfig(ShopCatalogsConfig.class);
             for (ShopCatalog catalog : catalogsConfig.getCatalogs()) {

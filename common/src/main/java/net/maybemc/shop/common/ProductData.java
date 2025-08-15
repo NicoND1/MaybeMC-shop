@@ -1,5 +1,7 @@
 package net.maybemc.shop.common;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -7,9 +9,11 @@ import java.util.Objects;
 /**
  * @author Nico_ND1
  */
+@Data
+@NoArgsConstructor
 public final class ProductData {
-    private final @NotNull String type;
-    private final @NotNull String jsonRaw;
+    private @NotNull String type;
+    private @NotNull String jsonRaw;
 
     public ProductData(
         @NotNull String type,

@@ -9,8 +9,6 @@ import net.maybemc.meybee.api.user.User;
 import net.maybemc.meybee.api.user.UserRepository;
 import net.maybemc.meybee.spigot.hologram.packet.DistanceHologram;
 import net.maybemc.meybee.spigot.hologram.packet.DistanceHologramLine;
-import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologram;
-import net.maybemc.meybee.spigot.hologram.spigot.SpigotHologramLine;
 import net.maybemc.meybee.spigot.hologram.update.TimedUpdateStrategy;
 import net.maybemc.shop.ShopPlugin;
 import net.maybemc.shop.lottery.LotteryChest;
@@ -110,7 +108,7 @@ public class LotterySpawnChest implements Listener, Runnable {
         }
 
         ItemStack itemStack = getRandomItem();
-        item = animationItems[animationIndex] = chestLocation.getWorld().dropItemNaturally(chestLocation.clone().add(0, .4, 0), itemStack);
+        item = animationItems[animationIndex] = chestLocation.getWorld().dropItemNaturally(chestLocation.clone().add(0.5, 1, 0.5), itemStack);
         item.setPickupDelay(100000);
 
         animationIndex++;
