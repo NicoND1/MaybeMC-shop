@@ -182,6 +182,14 @@ public class HeadhuntService {
                         .receivers(hologram.getObservingPlayers())
                         .spawn();
                 }
+
+                HeadhuntConfig.NPC npcConfig = config.getNpc();
+                if (npcConfig != null) {
+                    particleBuilder
+                        .location(npcConfig.getWarp().toLocation())
+                        .receivers(50)
+                        .spawn();
+                }
             }
         }
     }

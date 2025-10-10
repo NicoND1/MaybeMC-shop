@@ -7,6 +7,7 @@ import net.maybemc.meybee.api.user.scope.UserScope;
 import net.maybemc.meybee.spigot.hologram.packet.DistanceHologram;
 import net.maybemc.meybee.spigot.hologram.packet.DistanceHologramLine;
 import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;

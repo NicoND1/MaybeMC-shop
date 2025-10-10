@@ -20,7 +20,7 @@ publishing {
 
     repositories {
         maven {
-            url = uri('https://nexus.reluxa.net/repository/maven-snapshots')
+            url = uri('https://nexus.plantaria.net/repository/maven-snapshots')
             credentials {
                 username = project.findProperty("reluxa-username") ?: ""
                 password = project.findProperty("reluxa-password") ?: ""

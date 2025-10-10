@@ -29,6 +29,7 @@ import net.maybemc.shop.pass.PassCommand;
 import net.maybemc.shop.pass.PassRepository;
 import net.maybemc.shop.pass.PassRepositoryRest;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -85,6 +86,10 @@ public class ShopPlugin extends JavaPlugin {
         packetClient.addGroup("shop");
 
         getServer().getScheduler().runTaskTimer(this, new CatalogCategoryGuiUpdateTask(), 3 * 20, 3 * 20);
+
+        for (World world : Bukkit.getWorlds()) {
+            world.setTime(16000L);
+        }
     }
 
     public void enableLottery() {
