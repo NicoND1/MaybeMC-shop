@@ -9,11 +9,11 @@ import net.maybemc.cosmetics.CosmeticRarity;
 import net.maybemc.cosmetics.CosmeticRepository;
 import net.maybemc.cosmetics.context.CosmeticContext;
 import net.maybemc.cosmetics.price.Purchase;
-import net.maybemc.shop.lottery.ConsolationPrice;
 import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.api.i18n.LanguagePack;
 import net.maybemc.meybee.api.i18n.LanguageRepository;
 import net.maybemc.meybee.api.user.User;
+import net.maybemc.shop.lottery.ConsolationPrice;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -82,6 +82,11 @@ public class CosmeticLotteryItem implements LotteryItem {
             cosmetic.getRarity().getColor() + languagePack.translate(target, "rarity-" + cosmetic.getRarity().name()),
             categoryName
         ).split("\n");
+    }
+
+    @Override
+    public @Nullable String[] translateRequiredLore(UUID target) {
+        return translateLore(target);
     }
 
     @Override
