@@ -9,6 +9,7 @@ import net.maybemc.meybee.api.user.UserRepository;
 import net.maybemc.meybee.api.user.scope.UserScope;
 import net.maybemc.meybee.api.user.scope.publisher.PublisherType;
 import net.maybemc.shop.ShopPlugin;
+import net.maybemc.shop.headhunt.spawner.SpawnedHeadhuntHead;
 import net.maybemc.shop.product.Product;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;

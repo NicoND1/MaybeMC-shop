@@ -2,6 +2,7 @@ package net.maybemc.shop.headhunt;
 
 import lombok.Data;
 import net.maybemc.meybee.spigot.config.Sound;
+import net.maybemc.shop.headhunt.spawner.HeadhuntHeadParticle;
 import net.maybemc.shop.product.Product;
 import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.inventory.ItemStack;

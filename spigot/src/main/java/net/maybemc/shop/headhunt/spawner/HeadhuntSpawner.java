@@ -1,4 +1,6 @@
-package net.maybemc.shop.headhunt;
+package net.maybemc.shop.headhunt.spawner;
+
+import net.maybemc.shop.headhunt.Headhunt;
 
 import java.util.List;
 

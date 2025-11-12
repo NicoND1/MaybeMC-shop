@@ -9,7 +9,7 @@ allprojects {
     apply plugin: libs.plugins.lombok.get().pluginId
 
     group 'net.maybemc.shop'
-    version '2.1.0-SNAPSHOT'
+    version '2.3.0-SNAPSHOT'
 
     compileJava {
         sourceCompatibility = JavaVersion.VERSION_21

@@ -1,9 +1,14 @@
-package net.maybemc.shop.headhunt;
+package net.maybemc.shop.headhunt.spawner;
 
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import net.maybemc.meybee.api.Meybee;
 import net.maybemc.meybee.spigot.warp.Warp;
 import net.maybemc.meybee.spigot.warp.WarpRepository;
 import net.maybemc.shop.ShopPlugin;
+import net.maybemc.shop.headhunt.Headhunt;
+import org.bukkit.Location;
+import org.bukkit.World;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +16,11 @@ import java.util.List;
 /**
  * @author Nico_ND1
  */
+@AllArgsConstructor
+@NoArgsConstructor
 public class HeadhuntSpawnerWarp implements HeadhuntSpawner {
+    private World world;
+
     @Override
     public List<SpawnedHeadhuntHead> spawnHeads(Headhunt headhunt, Headhunt.ComponentHead head) {
         List<SpawnedHeadhuntHead> spawnedHeads = new ArrayList<>();
@@ -25,9 +34,16 @@ public class HeadhuntSpawnerWarp implements HeadhuntSpawner {
                 continue;
             }
 
-            SpawnedHeadhuntHead spawnedHeadhuntHead = new SpawnedHeadhuntHead(headhunt, warp.toLocation(), head.getComponentName(), i);
+            SpawnedHeadhuntHead spawnedHeadhuntHead = new SpawnedHeadhuntHead(headhunt, getLocation(warp), head.getComponentName(), i);
             spawnedHeads.add(spawnedHeadhuntHead);
         }
         return spawnedHeads;
+    }
+
+    private Location getLocation(Warp warp) {
+        if (world == null) {
+            return warp.toLocation();
+        }
+        return warp.toLocation(world);
     }
 }

@@ -15,15 +15,25 @@ import net.maybemc.meybee.spigot.hologram.update.TimedUpdateStrategy;
 import net.maybemc.meybee.spigot.npc.MeybeeNPC;
 import net.maybemc.meybee.spigot.npc.NPC;
 import net.maybemc.shop.ShopPlugin;
+import net.maybemc.shop.headhunt.event.HeadhuntStartEvent;
+import net.maybemc.shop.headhunt.event.HeadhuntStopEvent;
+import net.maybemc.shop.headhunt.event.PrepareHeadhuntSpawnEvent;
+import net.maybemc.shop.headhunt.spawner.HeadhuntHeadParticle;
+import net.maybemc.shop.headhunt.spawner.HeadhuntSpawner;
+import net.maybemc.shop.headhunt.spawner.HeadhuntSpawnerWarp;
+import net.maybemc.shop.headhunt.spawner.SpawnedHeadhuntHead;
 import net.maybemc.shop.product.Product;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.World;
 import org.bukkit.event.inventory.ClickType;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @author Nico_ND1
@@ -38,6 +48,7 @@ public class HeadhuntService {
 
     private Headhunt activeHeadhunt;
     private List<SpawnedHeadhuntHead> spawnedHeads;
+    private final Lock spawnedHeadsLock = new ReentrantLock();
     private Terminable headhuntDecorationTerminable;
     private int particleTick;
 
@@ -95,6 +106,8 @@ public class HeadhuntService {
 
         this.headhuntDecorationTerminable = decorateHeadhunt(headhunt);
         this.activeHeadhunt = headhunt;
+
+        Bukkit.getPluginManager().callEvent(new HeadhuntStartEvent(headhunt));
 
         ShopPlugin.LOGGER.info("Started headhunt " + headhunt.getName() + " with " + this.spawnedHeads.size() + " heads");
     }
@@ -157,6 +170,8 @@ public class HeadhuntService {
 
         this.activeHeadhunt = null;
 
+        Bukkit.getPluginManager().callEvent(new HeadhuntStopEvent(headhunt));
+
         for (User totalUser : Meybee.getInstance().getProvider(UserRepository.class).getTotalUsers()) {
             totalUser.getUserScope(SCOPE_KEY).invalidateValue();
         }
@@ -199,7 +214,30 @@ public class HeadhuntService {
     }
 
     public List<SpawnedHeadhuntHead> getSpawnedHeads() {
-        return spawnedHeads;
+        try {
+            this.spawnedHeadsLock.lock();
+            return this.spawnedHeads;
+        } finally {
+            this.spawnedHeadsLock.unlock();
+        }
+    }
+
+    public void addSpawnedHeads(List<SpawnedHeadhuntHead> heads) {
+        try {
+            this.spawnedHeadsLock.lock();
+            this.spawnedHeads.addAll(heads);
+        } finally {
+            this.spawnedHeadsLock.unlock();
+        }
+    }
+
+    public void removeSpawnedHeads(World world) {
+        try {
+            this.spawnedHeadsLock.lock();
+            this.spawnedHeads.removeIf(head -> world.equals(head.getLocation().getWorld()));
+        } finally {
+            this.spawnedHeadsLock.unlock();
+        }
     }
 
     public List<HeadhuntComponent> getComponents() {

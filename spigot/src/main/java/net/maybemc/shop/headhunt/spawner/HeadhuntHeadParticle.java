@@ -1,4 +1,4 @@
-package net.maybemc.shop.headhunt;
+package net.maybemc.shop.headhunt.spawner;
 
 import lombok.Data;
 import org.bukkit.Particle;

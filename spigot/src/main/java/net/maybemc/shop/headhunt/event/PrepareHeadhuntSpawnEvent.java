@@ -1,8 +1,10 @@
-package net.maybemc.shop.headhunt;
+package net.maybemc.shop.headhunt.event;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import net.maybemc.shop.headhunt.Headhunt;
+import net.maybemc.shop.headhunt.spawner.HeadhuntSpawner;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
