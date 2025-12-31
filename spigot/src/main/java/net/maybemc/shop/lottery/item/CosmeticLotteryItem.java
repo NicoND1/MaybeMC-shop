@@ -50,7 +50,11 @@ public class CosmeticLotteryItem implements LotteryItem {
         } else {
             this.winAnimation = WinAnimation.NONE;
         }
-        this.consolationPrice = context.deserialize(jsonObject.get("consolationPrice"), ConsolationPrice.class);
+        if (jsonObject.has("consolationPrice")) {
+            this.consolationPrice = context.deserialize(jsonObject.get("consolationPrice"), ConsolationPrice.class);
+        } else {
+            this.consolationPrice = null;
+        }
         this.languagePack = Meybee.getInstance().getProvider(LanguageRepository.class).loadPack("cosmetics");
     }
 

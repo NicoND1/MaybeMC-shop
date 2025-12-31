@@ -14,7 +14,7 @@ public class IconRegistry {
         this.registry = registry;
     }
 
-    protected IconSupplier getItem(String key) {
+    public IconSupplier getItem(String key) {
         return registry.get(key);
     }
 }
