@@ -1,9 +1,5 @@
 package net.maybemc.shop.proxy.beta;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import net.maybemc.meybee.api.Meybee;
 import net.maybemc.shop.common.beta.BetaAccess;
 import net.maybemc.shop.common.beta.GenerateBetaAccessParameter;
@@ -15,6 +11,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.codec.json.Jackson2JsonDecoder;
 import org.springframework.http.codec.json.Jackson2JsonEncoder;
 import org.springframework.web.reactive.function.client.WebClient;
+import relocate.jackson.databind.DeserializationFeature;
+import relocate.jackson.databind.ObjectMapper;
+import relocate.jackson.databind.SerializationFeature;
+import relocate.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.util.List;
 import java.util.UUID;
