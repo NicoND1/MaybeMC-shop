@@ -14,7 +14,7 @@ dependencies {
     compileOnly libs.de.dytanic.cloudnet.cloudnet.driver
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
-    //implementation 'org.springframework:spring-webflux:6.2.7'
+    implementation 'org.springframework:spring-webflux:6.2.7'
     implementation("org.springframework.boot:spring-boot-starter-webflux:3.4.5")
 }
 

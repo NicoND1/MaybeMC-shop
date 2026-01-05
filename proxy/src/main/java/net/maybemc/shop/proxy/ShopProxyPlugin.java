@@ -25,7 +25,7 @@ import java.io.IOException;
 @Plugin(
     id = "shop",
     name = "shop proxy",
-    version = "${project.version",
+    version = "${project.version}",
     dependencies = {
         @Dependency(id = "meybee")
     }

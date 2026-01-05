@@ -13,10 +13,13 @@ import net.maybemc.meybee.spigot.npc.MeybeeNPC;
 import net.maybemc.meybee.spigot.npc.NPC;
 import net.maybemc.meybee.spigot.warp.Warp;
 import net.maybemc.shop.common.pass.PassProgress;
+import net.maybemc.shop.common.pass.PassReward;
 import net.maybemc.shop.pass.event.PassExpireEvent;
 import net.maybemc.shop.pass.event.PassLoadEvent;
 import org.bukkit.Sound;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -62,9 +65,17 @@ public class PassNPC {
                         PassProgress progress = userScope.getValueSyncSilent();
                         currentLevel = pass.getLevel(progress).getLevel();
                         currentExperience = (int) progress.getExperience();
-                        notCollectedRewards = (int) pass.getRewards().stream()
-                            .filter(reward -> !progress.hasCollectedReward(reward))
-                            .count();
+
+                        Set<Integer> nonCollectedLevels = new HashSet<>();
+                        for (PassReward reward : pass.getRewards()) {
+                            for (Integer level : reward.getLevels()) {
+                                if (level <= currentLevel) {
+                                    if (!progress.hasCollectedReward(level) && nonCollectedLevels.add(level)) {
+                                        notCollectedRewards++;
+                                    }
+                                }
+                            }
+                        }
                     } else if (!userScope.hasValueLoading()) {
                         userScope.loadValue();
                     }

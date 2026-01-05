@@ -140,7 +140,7 @@ public class PassGui extends Gui {
             Optional<PassReward> rewardOptional = this.pass.findRewardByLevel(level.getLevel());
             if (rewardOptional.isPresent()) {
                 PassReward reward = rewardOptional.get();
-                drawReward(hasLevel, slot + 9, reward, user);
+                drawReward(level.getLevel(), hasLevel, slot + 9, reward, user);
             } else {
                 removeItem(slot + 9);
             }
@@ -149,7 +149,7 @@ public class PassGui extends Gui {
         }
     }
 
-    private void drawReward(boolean hasLevel, int slot, PassReward reward, User user) {
+    private void drawReward(int level, boolean hasLevel, int slot, PassReward reward, User user) {
         ProductData rewardData = reward.getProduct();
         if (rewardData == null) {
             ShopPlugin.LOGGER.warning("Pass reward " + reward.getId() + " has no product");
@@ -158,7 +158,7 @@ public class PassGui extends Gui {
         }
 
         Product product = PassRewardCache.resolve(rewardData);
-        boolean hasCollected = this.progress.hasCollectedReward(reward);
+        boolean hasCollected = this.progress.hasCollectedReward(level);
         String[] lore;
         if (hasLevel) {
             if (hasCollected) {
@@ -185,13 +185,13 @@ public class PassGui extends Gui {
                     }
 
                     this.collecting = true;
-                    drawReward(hasLevel, slot, reward, user);
+                    drawReward(level, hasLevel, slot, reward, user);
 
                     PassRepository repository = Meybee.getInstance().getProvider(PassRepository.class);
                     Futures.addCallback(repository.collectReward(this.pass, getPlayer().getUniqueId(), reward), new FutureCallback<>() {
                         @Override
                         public void onSuccess(Void unused) {
-                            PassGui.this.progress.onRewardCollected(reward);
+                            PassGui.this.progress.onRewardCollected(level);
                             PassGui.this.collecting = false;
                             redraw();
 

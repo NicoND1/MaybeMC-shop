@@ -1,12 +1,10 @@
 package net.maybemc.shop.common.pass;
 
-import com.google.common.base.Preconditions;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Date;
 import java.util.Set;
@@ -66,25 +64,21 @@ public final class PassProgress {
         }
     }
 
-    public boolean hasCollectedReward(@NotNull PassReward reward) {
-        Preconditions.checkNotNull(reward.getId(), "Reward ID cannot be null");
-
+    public boolean hasCollectedReward(int level) {
         try {
             LOCK.lock();
 
-            return this.collectedRewards.contains(reward.getId());
+            return this.collectedRewards.contains(level);
         } finally {
             LOCK.unlock();
         }
     }
 
-    public void onRewardCollected(@NotNull PassReward reward) {
-        Preconditions.checkNotNull(reward.getId(), "Reward ID cannot be null");
-
+    public void onRewardCollected(int level) {
         try {
             LOCK.lock();
 
-            this.collectedRewards.add(reward.getId());
+            this.collectedRewards.add(level);
         } finally {
             LOCK.unlock();
         }
